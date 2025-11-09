@@ -71,6 +71,20 @@ export const DirectorHome = () => {
 
       const result = await createDirectorProject(promptText, productType, platform);
       
+      // Save project to localStorage
+      const projects = JSON.parse(localStorage.getItem('director_projects') || '[]');
+      projects.push({
+        project_id: result.project_id,
+        user_goal: promptText,
+        product_type: productType,
+        target_platform: platform,
+        current_step: result.current_step,
+        matched_format: result.matched_format,
+        shot_list: result.shot_list,
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem('director_projects', JSON.stringify(projects));
+      
       toast.success('Project created! Redirecting to studio...');
       
       // Redirect to Content Studio with project ID
