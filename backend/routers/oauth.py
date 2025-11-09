@@ -55,14 +55,23 @@ async def google_login(request: Request):
     return RedirectResponse(url=google_auth_url)
 
 @router.get("/google/callback")
-async def google_callback(code: str = None, state: str = None, error: str = None):
+async def google_callback(request: Request, code: str = None, state: str = None, error: str = None):
     """Handle Google OAuth callback."""
     try:
+        # Auto-detect URLs based on request host
+        host = request.headers.get('host', 'localhost:8001')
+        is_production = 'emergentagent.com' in host
+        
+        if is_production:
+            frontend_url = f"https://{host}"
+            redirect_uri = f"https://{host}/api/auth/oauth/google/callback"
+        else:
+            frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+            redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
+        
         # Check for OAuth errors
         if error:
             logger.error(f"Google OAuth error: {error}")
-            # Redirect to frontend with error
-            frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
             return RedirectResponse(url=f"{frontend_url}/login?error=oauth_failed")
         
         if not code:
@@ -74,7 +83,6 @@ async def google_callback(code: str = None, state: str = None, error: str = None
         # Exchange code for access token
         client_id = os.getenv('GOOGLE_CLIENT_ID')
         client_secret = os.getenv('GOOGLE_CLIENT_SECRET')
-        redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
         
         token_data = {
             'client_id': client_id,
