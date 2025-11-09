@@ -218,15 +218,16 @@ Be specific and actionable. Focus on patterns that can be replicated.
             raise
     
     async def generate_embedding(self, text: str) -> List[float]:
-        """Generate embedding for text using OpenAI via litellm"""
+        """Generate embedding for text using Google Vertex AI"""
         try:
-            # Use litellm with emergent key
-            response = litellm.embedding(
-                model="text-embedding-ada-002",
-                input=[text],
-                api_key=self.emergent_llm_key
-            )
-            return response['data'][0]['embedding']
+            # Truncate text if too long (Vertex AI has limits)
+            max_chars = 3000
+            if len(text) > max_chars:
+                text = text[:max_chars]
+            
+            # Get embeddings from Vertex AI
+            embeddings = self.embedding_model.get_embeddings([text])
+            return embeddings[0].values
         except Exception as e:
             logger.error(f"Error generating embedding: {e}")
             raise
