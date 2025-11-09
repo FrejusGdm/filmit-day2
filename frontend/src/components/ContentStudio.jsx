@@ -396,7 +396,7 @@ export const ContentStudio = () => {
                   } shadow-lg`}>
                     <CardContent className="pt-4 pb-4">
                       <div className="text-sm leading-relaxed whitespace-pre-wrap font-sans">
-                        {message.content}
+                        {message.role === 'assistant' ? markdownToPlainText(message.content) : message.content}
                       </div>
                     </CardContent>
                   </Card>
