@@ -460,8 +460,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Shot Management APIs"
-    - "Director Shot List Management UI"
+    - "Workspace - Video Upload Integration"
+    - "Workspace - AI Analysis Integration"
+    - "Workspace - Suggestions Display & Actions"
+    - "Workspace - Chat Interface"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
