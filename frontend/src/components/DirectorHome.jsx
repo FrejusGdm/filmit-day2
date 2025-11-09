@@ -47,25 +47,29 @@ export const DirectorHome = () => {
       text: "Build me a YC demo video like Cluely",
       icon: <Rocket className="w-4 h-4" />,
       details: "Fast-paced product launch for TikTok",
-      color: "bg-pink-500/10 text-pink-600 border-pink-500/20 hover:bg-pink-500/20"
+      color: "bg-pink-500/10 text-pink-600 border-pink-500/20 hover:bg-pink-500/20",
+      seedType: 'yc_demo'
     },
     {
       text: "Create a professional B2B product demo for YouTube",
       icon: <Youtube className="w-4 h-4" />,
       details: "Classic YC Demo Day format",
-      color: "bg-red-500/10 text-red-600 border-red-500/20 hover:bg-red-500/20"
+      color: "bg-red-500/10 text-red-600 border-red-500/20 hover:bg-red-500/20",
+      seedType: 'b2b_youtube'
     },
     {
       text: "Make an educational tutorial for Instagram Reels",
       icon: <Instagram className="w-4 h-4" />,
       details: "Step-by-step teaching format",
-      color: "bg-purple-500/10 text-purple-600 border-purple-500/20 hover:bg-purple-500/20"
+      color: "bg-purple-500/10 text-purple-600 border-purple-500/20 hover:bg-purple-500/20",
+      seedType: 'instagram_tutorial'
     },
     {
       text: "Before/After transformation video for TikTok",
       icon: <TrendingUp className="w-4 h-4" />,
       details: "Results-driven viral format",
-      color: "bg-green-500/10 text-green-600 border-green-500/20 hover:bg-green-500/20"
+      color: "bg-green-500/10 text-green-600 border-green-500/20 hover:bg-green-500/20",
+      seedType: 'transformation'
     }
   ];
 
