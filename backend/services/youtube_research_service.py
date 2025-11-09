@@ -211,13 +211,15 @@ Be specific and actionable. Focus on patterns that can be replicated.
             raise
     
     async def generate_embedding(self, text: str) -> List[float]:
-        """Generate embedding for text using OpenAI"""
+        """Generate embedding for text using OpenAI via litellm"""
         try:
-            response = self.openai_client.embeddings.create(
+            # Use litellm with emergent key
+            response = litellm.embedding(
                 model="text-embedding-ada-002",
-                input=text
+                input=[text],
+                api_key=self.emergent_llm_key
             )
-            return response.data[0].embedding
+            return response['data'][0]['embedding']
         except Exception as e:
             logger.error(f"Error generating embedding: {e}")
             raise
