@@ -111,11 +111,20 @@ export const LandingPage = () => {
             <div className="flex flex-wrap gap-4">
               <button 
                 onClick={handleGetStarted}
+                className="px-8 py-4 rounded-xl bg-gradient-primary text-primary-foreground border-2 border-primary transition-all duration-300 shadow-md hover:shadow-glow group font-semibold"
+              >
+                🎬 Start with AI Director
+              </button>
+              <button 
+                onClick={handleQuickAnalysis}
                 className="px-8 py-4 rounded-xl bg-card border-2 border-border hover:border-primary/50 transition-all duration-300 shadow-md hover:shadow-lg group"
               >
-                <span className="marker-highlight-small text-foreground">Start Creating Free</span>
+                <span className="marker-highlight-small text-foreground">Quick Analysis</span>
               </button>
             </div>
+            <p className="text-sm text-muted-foreground font-sans">
+              ✨ Try Director Mode for step-by-step video creation guidance
+            </p>
 
             {/* Social Proof */}
             <div className="flex items-center gap-6 pt-4">
