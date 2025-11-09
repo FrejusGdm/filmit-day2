@@ -231,7 +231,8 @@ Be specific and actionable. Focus on patterns that can be replicated.
             credentials = service_account.Credentials.from_service_account_file(credentials_path)
             
             # Use the newer prediction API
-            endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/textembedding-gecko@003"
+            # Try text-embedding-004 which is the latest model
+            endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/text-embedding-004"
             
             # Create prediction client with explicit credentials
             from google.cloud import aiplatform_v1
