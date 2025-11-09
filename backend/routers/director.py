@@ -244,3 +244,148 @@ async def seed_formats():
     except Exception as e:
         logger.error(f"Error seeding formats: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# Video Assembly Endpoints
+from services.video_assembly_service import VideoAssemblyService
+
+# Create assembly service instance
+assembly_service = VideoAssemblyService(db)
+
+
+class AssemblyOptions(BaseModel):
+    add_transitions: bool = True
+    transition_type: str = Field(default="fade", description="fade, wipe, dissolve, slidedown, slideup")
+    transition_duration: float = 0.8
+    add_subtitles: bool = True
+    subtitle_position: str = Field(default="bottom", description="top, center, bottom")
+    subtitle_font_size: int = 48
+    optimize_platform: Optional[str] = Field(default="youtube", description="tiktok, instagram, youtube")
+
+
+class AssembleVideoRequest(BaseModel):
+    project_id: str
+    options: Optional[AssemblyOptions] = None
+
+
+@router.post("/assemble")
+async def assemble_project_video(request: AssembleVideoRequest):
+    """
+    Assemble all project segments into final video with transitions and effects
+    
+    This endpoint:
+    1. Collects all uploaded segments for the project
+    2. Adds subtitles from shot scripts (if enabled)
+    3. Merges segments with transitions
+    4. Optimizes for target platform
+    """
+    try:
+        project_id = request.project_id
+        
+        # Get project details
+        project = await db.video_projects.find_one({"project_id": project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        # Get shot list
+        shot_list = project.get("shot_list", [])
+        if not shot_list:
+            raise HTTPException(status_code=400, detail="Project has no shot list")
+        
+        # Get uploaded segments
+        segment_paths = await assembly_service.get_project_segments(project_id)
+        
+        if not segment_paths:
+            raise HTTPException(
+                status_code=400, 
+                detail="No video segments found. Please upload segments first."
+            )
+        
+        logger.info(f"Starting assembly for project {project_id} with {len(segment_paths)} segments")
+        
+        # Convert options to dict
+        options_dict = request.options.model_dump() if request.options else {}
+        
+        # Start assembly
+        assembly_id = await assembly_service.start_assembly(
+            project_id=project_id,
+            segment_paths=segment_paths,
+            shot_list=shot_list,
+            options=options_dict
+        )
+        
+        return {
+            "success": True,
+            "assembly_id": assembly_id,
+            "message": f"Video assembly started. Processing {len(segment_paths)} segments.",
+            "segments_count": len(segment_paths)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error starting video assembly: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/assembly-status/{assembly_id}")
+async def get_assembly_status(assembly_id: str):
+    """
+    Get status of video assembly job
+    
+    Returns progress, status, and output path when complete
+    """
+    try:
+        status = await assembly_service.get_assembly_status(assembly_id)
+        
+        if not status:
+            raise HTTPException(status_code=404, detail="Assembly job not found")
+        
+        return status
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting assembly status: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/download/{assembly_id}")
+async def download_assembled_video(assembly_id: str):
+    """
+    Download the assembled video file
+    """
+    from fastapi.responses import FileResponse
+    
+    try:
+        status = await assembly_service.get_assembly_status(assembly_id)
+        
+        if not status:
+            raise HTTPException(status_code=404, detail="Assembly job not found")
+        
+        if status['status'] != 'completed':
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Assembly not complete. Status: {status['status']}"
+            )
+        
+        output_path = status['output_path']
+        
+        if not output_path or not os.path.exists(output_path):
+            raise HTTPException(status_code=404, detail="Output file not found")
+        
+        # Get filename from path
+        filename = Path(output_path).name
+        
+        return FileResponse(
+            path=output_path,
+            media_type="video/mp4",
+            filename=f"assembled_{filename}"
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error downloading video: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
