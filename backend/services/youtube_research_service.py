@@ -188,7 +188,7 @@ Be specific and actionable. Focus on patterns that can be replicated.
             response = await llm.send_message(UserMessage(text=context))
             
             # Extract JSON from response
-            response_text = response.get('content', '')
+            response_text = response if isinstance(response, str) else response.get('content', '')
             
             # Try to find JSON in the response
             json_match = re.search(r'\{[\s\S]*\}', response_text)
