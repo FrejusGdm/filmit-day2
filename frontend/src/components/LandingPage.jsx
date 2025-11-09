@@ -76,6 +76,12 @@ export const LandingPage = () => {
               <span className="text-5xl font-logo font-bold text-foreground">Trendle</span>
             </div>
             <div className="flex items-center gap-4">
+              <button 
+                onClick={() => navigate('/login')} 
+                className="font-sans text-base text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Sign In
+              </button>
               <button onClick={handleGetStarted} className="font-sans text-base hover:opacity-80 transition-opacity">
                 <span className="marker-highlight-small">Try Now</span>
               </button>
