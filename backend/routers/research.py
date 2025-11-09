@@ -101,7 +101,7 @@ async def search_viral_formats(request: SearchFormatsRequest):
         service = get_youtube_research_service()
         
         # Initialize index if not already done
-        await service.initialize_index()
+        service.initialize_index()
         
         # Search for formats
         results = await service.search_viral_formats(request.query, request.top_k)
