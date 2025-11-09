@@ -183,10 +183,10 @@ Be specific and actionable. Focus on patterns that can be replicated.
                 system_message="You are an expert video analyst specializing in viral content formats and engagement patterns."
             ).with_model("openai", "gpt-4")
             
-            response = llm.send_message(context)
+            response = await llm.send_message(context)
             
             # Extract JSON from response
-            response_text = response.content
+            response_text = response['content']
             
             # Try to find JSON in the response
             json_match = re.search(r'\{[\s\S]*\}', response_text)
