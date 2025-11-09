@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 # Backend URL from environment
-BACKEND_URL = "https://content-coach-6.preview.emergentagent.com"
+BACKEND_URL = "https://codebase-decoder.preview.emergentagent.com"
 API_BASE = f"{BACKEND_URL}/api"
 
 class TrendleAPITester:
