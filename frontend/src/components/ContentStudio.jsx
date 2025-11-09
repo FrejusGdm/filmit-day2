@@ -201,9 +201,13 @@ const SortableShotCard = ({ shot, index, projectId, onUpdate, onDelete, uploadin
                     <Edit2 className="w-4 h-4" />
                   </Button>
                   <Button
+                    type="button"
                     size="sm"
                     variant="ghost"
-                    onClick={handleDeleteClick}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteClick();
+                    }}
                     className="h-8 w-8 p-0"
                   >
                     <Trash2 className="w-4 h-4 text-red-600" />
