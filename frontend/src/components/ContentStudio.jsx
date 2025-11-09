@@ -18,7 +18,11 @@ import {
   uploadDirectorSegment,
   assembleProjectVideo,
   getAssemblyStatus,
-  downloadAssembledVideo
+  downloadAssembledVideo,
+  updateShot,
+  addShot,
+  deleteShot,
+  reorderShots
 } from '../utils/api';
 import {
   Dialog,
