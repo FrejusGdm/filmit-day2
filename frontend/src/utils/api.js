@@ -200,6 +200,12 @@ export const getDirectorProject = async (projectId) => {
 // Assemble project video with ffmpeg
 export const assembleProjectVideo = async (projectId, options = {}) => {
   const response = await fetch(`${API_BASE_URL}/api/director/assemble`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ project_id: projectId, options })
+  });
+  return response.json();
+};
 
 // Shot Management APIs
 
