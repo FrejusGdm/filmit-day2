@@ -273,8 +273,8 @@ Be specific and actionable. Focus on patterns that can be replicated.
             # Generate embedding for query
             query_embedding = await self.generate_embedding(query)
             
-            # Search in Vectra
-            results = await self.index.query_items(query_embedding, top_k)
+            # Search in Vectra (sync operation)
+            results = self.index.query_items(query_embedding, top_k)
             
             # Load full analysis for each result
             enriched_results = []
