@@ -52,10 +52,6 @@ export const LandingPage = () => {
     navigate('/director');
   };
   
-  const handleQuickAnalysis = () => {
-    navigate('/workspace');
-  };
-
   return (
     <div className="min-h-screen bg-gradient-sky relative overflow-hidden gradient-bg-dynamic">
       {/* Dynamic gradient orbs */}
