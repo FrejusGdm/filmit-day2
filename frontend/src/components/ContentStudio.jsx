@@ -1216,5 +1216,3 @@ export const ContentStudio = () => {
     </div>
   );
 };
-
-export default ContentStudio;
