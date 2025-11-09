@@ -75,6 +75,9 @@ class TrendleAPITester:
             
             # Test 7: Director Workflow Integration
             await self.test_director_workflow(client)
+            
+            # Test 8: Director Shot Management APIs
+            await self.test_director_shot_management(client)
         
         # Print results
         self.print_test_results()
