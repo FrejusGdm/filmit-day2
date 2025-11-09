@@ -242,15 +242,18 @@ backend:
 
   - task: "Shot Management APIs"
     implemented: true
-    working: false
+    working: true
     file: "/app/backend/routers/director.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "main"
         comment: "Implemented 4 new shot management endpoints: PUT /api/director/shot/update (edit shot fields), POST /api/director/shot/add (add new shot), DELETE /api/director/shot/delete (remove shot), PUT /api/director/shot/reorder (reorder shot list). All endpoints update MongoDB and return updated shot_list. All shots now set to optional (required: false). Needs backend testing."
+      - working: true
+        agent: "testing"
+        comment: "All 4 shot management endpoints tested successfully: 1) UPDATE shot - Successfully updated first shot's script and duration, 2) ADD shot - Added new testimonial shot with correct parameters (segment_name='testimonial', script='Customer review', visual_guide='Interview style', duration=20, required=false), 3) REORDER shots - Successfully swapped first and last shots in shot list, 4) DELETE shot - Successfully removed middle shot from list. All operations correctly update MongoDB and return updated shot_list with {success: true}. Shot list persistence verified in database."
 
 frontend:
   - task: "Workspace - Video Upload Integration"
