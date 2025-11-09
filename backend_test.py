@@ -35,7 +35,11 @@ class TrendleAPITester:
             "video_upload": False,
             "video_analysis": False,
             "suggestions_api": False,
-            "chat_api": False
+            "chat_api": False,
+            "director_seed_formats": False,
+            "director_project_creation": False,
+            "director_message": False,
+            "director_project_retrieval": False
         }
         self.errors = []
     
