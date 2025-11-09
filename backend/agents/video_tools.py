@@ -50,7 +50,7 @@ async def ffmpeg_merge_videos(
         
         # Use ffmpeg concat demuxer for fast concatenation
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-f', 'concat',
             '-safe', '0',
             '-i', str(concat_list_path),
