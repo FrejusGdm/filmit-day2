@@ -279,7 +279,10 @@ export const LoginPage = () => {
                 <Separator />
                 <p className="text-center text-sm text-muted-foreground">
                   Don't have an account?{' '}
-                  <button className="text-primary hover:text-primary-light font-semibold transition-colors">
+                  <button 
+                    onClick={() => navigate('/signup')}
+                    className="text-primary hover:text-primary-light font-semibold transition-colors"
+                  >
                     Sign up for free
                   </button>
                 </p>
