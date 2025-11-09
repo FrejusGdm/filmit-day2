@@ -18,27 +18,27 @@ export const DirectorHome = () => {
   const [hashtags, setHashtags] = useState('');
   const [references, setReferences] = useState('');
 
-  // Default research seeds for each prompt type
+  // Default research seeds for each prompt type - these seed the deep research agent
   const defaultSeeds = {
     'yc_demo': {
-      hashtags: '#startups #ycombinator #saas #productlaunch',
-      references: '@cluely @tryskribe @notion (viral YC demo videos)',
-      keywords: 'cluely viral demo, YC demo day format, product launch video'
+      hashtags: '#startups #ycombinator #saas #productlaunch #techstartup',
+      references: '@cluely @tryskribe @notion @linear @superhuman (viral YC demo videos & product launches)',
+      keywords: 'cluely viral demo, YC demo day format, product launch video, startup pitch video'
     },
     'b2b_youtube': {
-      hashtags: '#b2bsaas #productdemo #startups #enterprisesoftware',
-      references: '@loom @figma @notion (professional product demos)',
-      keywords: 'B2B product demo, software walkthrough, enterprise video'
+      hashtags: '#b2bsaas #productdemo #startups #enterprisesoftware #techexplained',
+      references: '@loom @figma @notion @asana @slack (professional B2B product demos)',
+      keywords: 'B2B product demo, software walkthrough, enterprise video, SaaS demo'
     },
     'instagram_tutorial': {
-      hashtags: '#tutorial #howto #learnontiktok #educationalcontent',
-      references: '@mrbeast @mkbhd @levelstofame (top tutorial creators)',
-      keywords: 'Instagram reels tutorial, educational short video'
+      hashtags: '#tutorial #howto #learnontiktok #educationalcontent #tiktoktutorial',
+      references: '@mrbeast @mkbhd @levelstofame @teachingtech @skillshare (top tutorial creators)',
+      keywords: 'Instagram reels tutorial, educational short video, how-to content'
     },
     'transformation': {
-      hashtags: '#beforeandafter #transformation #results #glowup',
-      references: '@ootdfash @fashionblogger @styleinfluencer (transformation content)',
-      keywords: 'before after video, transformation reel, results video'
+      hashtags: '#beforeandafter #transformation #results #glowup #progresspics',
+      references: '@ootdfash @fashionblogger @styleinfluencer @glowup @fitnesstransformation (transformation content)',
+      keywords: 'before after video, transformation reel, results video, progress video'
     }
   };
 
