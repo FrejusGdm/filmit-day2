@@ -277,6 +277,21 @@ export const WorkspaceEnhanced = () => {
       setIsWorkspaceActive(true);
     }
 
+    const userMessageText = inputValue.trim();
+    
+    // Check if user wants to start Director mode
+    if (userMessageText.toLowerCase().includes('director mode') || 
+        userMessageText.toLowerCase().includes('start director')) {
+      await startDirectorMode(userMessageText);
+      return;
+    }
+
+    // If in Director mode, route to Director
+    if (directorMode && directorProject) {
+      await handleDirectorMessage(userMessageText);
+      return;
+    }
+
     // If video is uploaded but not analyzed yet, trigger analysis
     if (uploadedVideo && currentSuggestions.length === 0) {
       handleAnalyzeVideo();
@@ -287,7 +302,7 @@ export const WorkspaceEnhanced = () => {
 
     const userMessage = {
       role: 'user',
-      content: inputValue.trim(),
+      content: userMessageText,
       timestamp: new Date()
     };
     setMessages(prev => [...prev, userMessage]);
@@ -309,6 +324,92 @@ export const WorkspaceEnhanced = () => {
     } catch (error) {
       console.error('Chat error:', error);
       toast.error('Failed to send message');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Start Director Mode
+  const startDirectorMode = async (initialMessage) => {
+    setIsProcessing(true);
+    setInputValue('');
+
+    const userMessage = {
+      role: 'user',
+      content: initialMessage,
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, userMessage]);
+
+    try {
+      // Ask user for their goal
+      const aiMessage = {
+        role: 'assistant',
+        content: '🎬 **Director Mode Activated!**\n\nLet\'s create something viral together! Tell me:\n\n1. What do you want to create? (e.g., "A demo video for my language learning app")\n2. Who is your target audience? (e.g., "College students on TikTok")\n3. What platform? (TikTok, Instagram, YouTube)\n\nDescribe your video idea and I\'ll match you with the perfect viral format!',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, aiMessage]);
+      setDirectorMode('awaiting_goal');
+      
+    } catch (error) {
+      console.error('Error starting Director mode:', error);
+      toast.error('Failed to start Director mode');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle Director message
+  const handleDirectorMessage = async (message) => {
+    setIsProcessing(true);
+    setInputValue('');
+
+    const userMessage = {
+      role: 'user',
+      content: message,
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, userMessage]);
+
+    try {
+      let result;
+
+      // If no project yet, create one
+      if (!directorProject) {
+        result = await createDirectorProject(message, 'general', 'TikTok');
+        setDirectorProject(result);
+        setDirectorMode(true);
+        
+        // Update state from result
+        if (result.matched_format) {
+          setMatchedFormat(result.matched_format);
+        }
+        if (result.shot_list) {
+          setShotList(result.shot_list);
+        }
+      } else {
+        // Continue existing project
+        result = await sendDirectorMessage(directorProject.project_id, message);
+        
+        // Update state from result
+        if (result.shot_list) {
+          setShotList(result.shot_list);
+        }
+        if (result.matched_format) {
+          setMatchedFormat(result.matched_format);
+        }
+      }
+
+      const aiMessage = {
+        role: 'assistant',
+        content: result.message,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, aiMessage]);
+
+    } catch (error) {
+      console.error('Director error:', error);
+      toast.error('Failed to process Director message');
     } finally {
       setIsProcessing(false);
     }
