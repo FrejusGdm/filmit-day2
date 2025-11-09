@@ -246,8 +246,7 @@ export const DirectorHome = () => {
               Your AI Director
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed font-sans max-w-2xl mx-auto">
-              Describe what you want to create. I'll match you with proven viral formats, 
-              guide you through filming, and edit your video.
+              Match with proven viral formats, guided filming, and AI editing.
             </p>
           </div>
 
