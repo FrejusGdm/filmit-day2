@@ -272,7 +272,7 @@ async def ffmpeg_resize_video(
             scale_filter = f"scale={width}:{height}"
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', scale_filter,
             '-c:a', 'copy',
