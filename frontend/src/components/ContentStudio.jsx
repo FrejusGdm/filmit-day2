@@ -4,17 +4,281 @@ import { Card, CardContent } from './ui/card';
 import { Textarea } from './ui/textarea';
 import { Badge } from './ui/badge';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { Input } from './ui/input';
 import { 
   Sparkles, Upload, X, Send, Video, CheckCircle, XCircle, 
-  Film, Loader2, User, Clock, ChevronLeft, FolderOpen
+  Film, Loader2, User, Clock, ChevronLeft, FolderOpen, 
+  Edit2, Trash2, Save, Plus, GripVertical
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   sendDirectorMessage,
   getDirectorProject,
-  uploadDirectorSegment
+  uploadDirectorSegment,
+  updateShot,
+  addShot,
+  deleteShot,
+  reorderShots
 } from '../utils/api';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+// Sortable Shot Card Component
+const SortableShotCard = ({ shot, index, projectId, onUpdate, onDelete, uploadingSegment, handleSegmentUpload, handleFeedback }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    segment_name: shot.segment_name,
+    script: shot.script,
+    visual_guide: shot.visual_guide,
+    duration: shot.duration
+  });
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: shot.segment_name + index });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const handleSave = async () => {
+    try {
+      const result = await updateShot(projectId, index, editData);
+      if (result.success) {
+        onUpdate(result.shot_list);
+        setIsEditing(false);
+        toast.success('Shot updated successfully!');
+      }
+    } catch (error) {
+      console.error('Error updating shot:', error);
+      toast.error('Failed to update shot');
+    }
+  };
+
+  const handleCancel = () => {
+    setEditData({
+      segment_name: shot.segment_name,
+      script: shot.script,
+      visual_guide: shot.visual_guide,
+      duration: shot.duration
+    });
+    setIsEditing(false);
+  };
+
+  const handleDeleteClick = async () => {
+    console.log('Delete button clicked for shot:', shot.segment_name, 'index:', index);
+    
+    const confirmed = window.confirm(`Are you sure you want to delete "${shot.segment_name.replace('_', ' ')}"?`);
+    console.log('User confirmation:', confirmed);
+    
+    if (confirmed) {
+      try {
+        console.log('Calling deleteShot API with projectId:', projectId, 'index:', index);
+        const result = await deleteShot(projectId, index);
+        console.log('Delete API response:', result);
+        
+        if (result.success) {
+          onDelete(result.shot_list);
+          toast.success('Shot deleted successfully!');
+        } else {
+          toast.error('Failed to delete shot');
+        }
+      } catch (error) {
+        console.error('Error deleting shot:', error);
+        toast.error(`Failed to delete shot: ${error.message}`);
+      }
+    }
+  };
+
+  return (
+    <Card 
+      ref={setNodeRef}
+      style={style}
+      className={`transition-all ${
+        shot.uploaded 
+          ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800' 
+          : 'bg-card border-border hover:border-primary/50'
+      }`}
+    >
+      <CardContent className="pt-4 pb-4">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 flex-1">
+              <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+                <GripVertical className="w-4 h-4 text-muted-foreground" />
+              </div>
+              {shot.uploaded ? (
+                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+              ) : (
+                <Clock className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+              )}
+              <div className="flex-1">
+                {isEditing ? (
+                  <Input
+                    value={editData.segment_name}
+                    onChange={(e) => setEditData({...editData, segment_name: e.target.value})}
+                    className="text-sm font-semibold mb-2"
+                  />
+                ) : (
+                  <h4 className="font-semibold text-sm text-foreground capitalize">
+                    {shot.segment_name.replace('_', ' ')}
+                  </h4>
+                )}
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  {isEditing ? (
+                    <Input
+                      type="number"
+                      value={editData.duration}
+                      onChange={(e) => setEditData({...editData, duration: parseInt(e.target.value)})}
+                      className="w-16 h-6 text-xs"
+                    />
+                  ) : (
+                    <Badge variant="outline" className="text-xs">
+                      {shot.duration}s
+                    </Badge>
+                  )}
+                  {shot.uploaded && !isEditing && (
+                    <button
+                      onClick={() => handleFeedback(shot.segment_name)}
+                      className="text-xs text-primary hover:underline font-semibold"
+                    >
+                      Get Feedback
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-1">
+              {isEditing ? (
+                <>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleSave}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Save className="w-4 h-4 text-green-600" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleCancel}
+                    className="h-8 w-8 p-0"
+                  >
+                    <X className="w-4 h-4 text-red-600" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setIsEditing(true)}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteClick();
+                    }}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+          
+          <div className="space-y-2 text-xs">
+            <div>
+              <strong className="text-foreground">Script:</strong>
+              {isEditing ? (
+                <Textarea
+                  value={editData.script}
+                  onChange={(e) => setEditData({...editData, script: e.target.value})}
+                  className="mt-1 text-xs min-h-[60px]"
+                />
+              ) : (
+                <p className="text-muted-foreground mt-1">{shot.script}</p>
+              )}
+            </div>
+            <div>
+              <strong className="text-foreground">Visual Guide:</strong>
+              {isEditing ? (
+                <Textarea
+                  value={editData.visual_guide}
+                  onChange={(e) => setEditData({...editData, visual_guide: e.target.value})}
+                  className="mt-1 text-xs min-h-[60px]"
+                />
+              ) : (
+                <p className="text-muted-foreground mt-1">{shot.visual_guide}</p>
+              )}
+            </div>
+          </div>
+
+          {!shot.uploaded && !isEditing && (
+            <Button
+              size="sm"
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'video/*';
+                input.onchange = (e) => {
+                  const file = e.target.files[0];
+                  if (file) handleSegmentUpload(shot, file);
+                };
+                input.click();
+              }}
+              disabled={uploadingSegment === shot.segment_name}
+              className="w-full"
+              variant="outline"
+            >
+              {uploadingSegment === shot.segment_name ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Footage
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 // Function to convert markdown to plain text
 const markdownToPlainText = (text) => {
@@ -69,10 +333,25 @@ export const ContentStudio = () => {
   const [shotList, setShotList] = useState([]);
   const [matchedFormat, setMatchedFormat] = useState(null);
   const [uploadingSegment, setUploadingSegment] = useState(null);
+  const [showAddShot, setShowAddShot] = useState(false);
+  const [newShotData, setNewShotData] = useState({
+    segment_name: '',
+    script: '',
+    visual_guide: '',
+    duration: 15
+  });
   
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -191,6 +470,82 @@ export const ContentStudio = () => {
     }
   };
 
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      const oldIndex = shotList.findIndex((shot, idx) => shot.segment_name + idx === active.id);
+      const newIndex = shotList.findIndex((shot, idx) => shot.segment_name + idx === over.id);
+
+      const newShotList = arrayMove(shotList, oldIndex, newIndex);
+      setShotList(newShotList);
+
+      try {
+        await reorderShots(projectId, newShotList);
+        toast.success('Shot list reordered!');
+      } catch (error) {
+        console.error('Error reordering shots:', error);
+        toast.error('Failed to reorder shots');
+        setShotList(shotList); // Revert on error
+      }
+    }
+  };
+
+  const handleAddShot = async () => {
+    if (!newShotData.segment_name.trim() || !newShotData.script.trim()) {
+      toast.error('Please fill in shot name and script');
+      return;
+    }
+
+    try {
+      const result = await addShot(projectId, newShotData);
+      if (result.success) {
+        setShotList(result.shot_list);
+        setShowAddShot(false);
+        setNewShotData({
+          segment_name: '',
+          script: '',
+          visual_guide: '',
+          duration: 15
+        });
+        toast.success('Shot added successfully!');
+      }
+    } catch (error) {
+      console.error('Error adding shot:', error);
+      toast.error('Failed to add shot');
+    }
+  };
+
+  const handleFeedback = async (segmentName) => {
+    const msg = `Can you give me feedback on the ${segmentName.replace('_', ' ')} shot?`;
+    setInputValue(msg);
+    
+    setIsProcessing(true);
+    const userMessage = {
+      role: 'user',
+      content: msg,
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    
+    try {
+      const result = await sendDirectorMessage(projectId, msg);
+      const aiMessage = {
+        role: 'assistant',
+        content: result.message,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, aiMessage]);
+      if (result.shot_list) setShotList(result.shot_list);
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to get feedback');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-sky">
       {/* Navigation */}
@@ -260,132 +615,114 @@ export const ContentStudio = () => {
             )}
 
             {/* Shot List */}
-            {shotList.length > 0 && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-foreground">Shot List</h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-foreground">Shot List</h3>
+                <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-xs">
                     {shotList.filter(s => s.uploaded).length} / {shotList.length}
                   </Badge>
-                </div>
-                
-                <div className="space-y-3">
-                  {shotList.map((shot, index) => (
-                    <Card 
-                      key={index}
-                      className={`transition-all ${
-                        shot.uploaded 
-                          ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800' 
-                          : 'bg-card border-border hover:border-primary/50'
-                      }`}
-                    >
-                      <CardContent className="pt-4 pb-4">
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-2">
-                              {shot.uploaded ? (
-                                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                              ) : (
-                                <Clock className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                              )}
-                              <div>
-                                <h4 className="font-semibold text-sm text-foreground capitalize">
-                                  {shot.segment_name.replace('_', ' ')}
-                                </h4>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge variant="outline" className="text-xs">
-                                    {shot.duration}s
-                                  </Badge>
-                                  {shot.uploaded && (
-                                    <button
-                                      onClick={async () => {
-                                        const msg = `Can you give me feedback on the ${shot.segment_name.replace('_', ' ')} shot?`;
-                                        setInputValue(msg);
-                                        // Send message automatically
-                                        setIsProcessing(true);
-                                        const userMessage = {
-                                          role: 'user',
-                                          content: msg,
-                                          timestamp: new Date()
-                                        };
-                                        setMessages(prev => [...prev, userMessage]);
-                                        setInputValue('');
-                                        try {
-                                          const result = await sendDirectorMessage(projectId, msg);
-                                          const aiMessage = {
-                                            role: 'assistant',
-                                            content: result.message,
-                                            timestamp: new Date()
-                                          };
-                                          setMessages(prev => [...prev, aiMessage]);
-                                          if (result.shot_list) setShotList(result.shot_list);
-                                        } catch (error) {
-                                          console.error('Error:', error);
-                                        } finally {
-                                          setIsProcessing(false);
-                                        }
-                                      }}
-                                      className="text-xs text-primary hover:underline font-semibold"
-                                    >
-                                      Get Feedback
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            {shot.required && !shot.uploaded && (
-                              <Badge variant="destructive" className="text-xs">Required</Badge>
-                            )}
-                          </div>
-                          
-                          <div className="space-y-2 text-xs">
-                            <div>
-                              <strong className="text-foreground">Script:</strong>
-                              <p className="text-muted-foreground mt-1">{shot.script}</p>
-                            </div>
-                            <div>
-                              <strong className="text-foreground">Visual Guide:</strong>
-                              <p className="text-muted-foreground mt-1">{shot.visual_guide}</p>
-                            </div>
-                          </div>
-
-                          {!shot.uploaded && (
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                const input = document.createElement('input');
-                                input.type = 'file';
-                                input.accept = 'video/*';
-                                input.onchange = (e) => {
-                                  const file = e.target.files[0];
-                                  if (file) handleSegmentUpload(shot, file);
-                                };
-                                input.click();
-                              }}
-                              disabled={uploadingSegment === shot.segment_name}
-                              className="w-full"
-                              variant="outline"
-                            >
-                              {uploadingSegment === shot.segment_name ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                  Uploading...
-                                </>
-                              ) : (
-                                <>
-                                  <Upload className="w-4 h-4 mr-2" />
-                                  Upload Footage
-                                </>
-                              )}
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                  <Button
+                    size="sm"
+                    onClick={() => setShowAddShot(true)}
+                    className="gap-1 h-7"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Shot
+                  </Button>
                 </div>
               </div>
-            )}
+
+              {/* Add Shot Form */}
+              {showAddShot && (
+                <Card className="border-primary/30 bg-primary/5">
+                  <CardContent className="pt-4 pb-4 space-y-3">
+                    <h4 className="font-semibold text-sm">Add New Shot</h4>
+                    <div className="space-y-2">
+                      <Input
+                        placeholder="Shot name (e.g., hook, demo)"
+                        value={newShotData.segment_name}
+                        onChange={(e) => setNewShotData({...newShotData, segment_name: e.target.value})}
+                        className="text-sm"
+                      />
+                      <Textarea
+                        placeholder="Script for this shot"
+                        value={newShotData.script}
+                        onChange={(e) => setNewShotData({...newShotData, script: e.target.value})}
+                        className="text-sm min-h-[60px]"
+                      />
+                      <Textarea
+                        placeholder="Visual guide (how to film)"
+                        value={newShotData.visual_guide}
+                        onChange={(e) => setNewShotData({...newShotData, visual_guide: e.target.value})}
+                        className="text-sm min-h-[60px]"
+                      />
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs text-muted-foreground">Duration (seconds):</label>
+                        <Input
+                          type="number"
+                          value={newShotData.duration}
+                          onChange={(e) => setNewShotData({...newShotData, duration: parseInt(e.target.value)})}
+                          className="w-20 h-8 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={handleAddShot} className="flex-1">
+                        <Plus className="w-4 h-4 mr-1" />
+                        Add Shot
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => {
+                          setShowAddShot(false);
+                          setNewShotData({
+                            segment_name: '',
+                            script: '',
+                            visual_guide: '',
+                            duration: 15
+                          });
+                        }}
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {/* Sortable Shot List */}
+              {shotList.length > 0 && (
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext
+                    items={shotList.map((shot, idx) => shot.segment_name + idx)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <div className="space-y-3">
+                      {shotList.map((shot, index) => (
+                        <SortableShotCard
+                          key={shot.segment_name + index}
+                          shot={shot}
+                          index={index}
+                          projectId={projectId}
+                          onUpdate={setShotList}
+                          onDelete={setShotList}
+                          uploadingSegment={uploadingSegment}
+                          handleSegmentUpload={handleSegmentUpload}
+                          handleFeedback={handleFeedback}
+                        />
+                      ))}
+                    </div>
+                  </SortableContext>
+                </DndContext>
+              )}
+            </div>
           </div>
         </div>
 

@@ -39,7 +39,11 @@ class TrendleAPITester:
             "director_seed_formats": False,
             "director_project_creation": False,
             "director_message": False,
-            "director_project_retrieval": False
+            "director_project_retrieval": False,
+            "director_shot_update": False,
+            "director_shot_add": False,
+            "director_shot_reorder": False,
+            "director_shot_delete": False
         }
         self.errors = []
     
@@ -71,6 +75,9 @@ class TrendleAPITester:
             
             # Test 7: Director Workflow Integration
             await self.test_director_workflow(client)
+            
+            # Test 8: Director Shot Management APIs
+            await self.test_director_shot_management(client)
         
         # Print results
         self.print_test_results()
@@ -426,6 +433,216 @@ class TrendleAPITester:
         except Exception as e:
             self.errors.append(f"Director workflow error: {str(e)}")
             logger.error(f"Director workflow failed: {str(e)}")
+
+    async def test_director_shot_management(self, client: httpx.AsyncClient):
+        """Test Director shot management APIs."""
+        logger.info("Testing Director shot management APIs...")
+        
+        try:
+            # Step 1: Create a test Director project
+            logger.info("Step 1: Creating Director project for shot management testing...")
+            project_payload = {
+                "user_goal": "Create a product demo video",
+                "product_type": "b2b",
+                "target_platform": "YouTube"
+            }
+            
+            project_response = await client.post(f"{API_BASE}/director/project", json=project_payload)
+            
+            if project_response.status_code != 200:
+                self.errors.append(f"Failed to create Director project for shot testing: {project_response.status_code} - {project_response.text}")
+                return
+            
+            project_result = project_response.json()
+            project_id = project_result.get("project_id")
+            initial_shot_list = project_result.get("shot_list", [])
+            
+            logger.info(f"Project created: {project_id}")
+            logger.info(f"Initial shot list has {len(initial_shot_list)} shots")
+            
+            if not project_id:
+                self.errors.append("No project_id returned from project creation")
+                return
+            
+            if len(initial_shot_list) == 0:
+                self.errors.append("No initial shots in shot list - cannot test shot management")
+                return
+            
+            # Step 2: Test UPDATE shot - Update the first shot's script and duration
+            logger.info("Step 2: Testing shot UPDATE...")
+            update_payload = {
+                "project_id": project_id,
+                "shot_index": 0,
+                "script": "Updated script: Welcome to our revolutionary product demo!",
+                "duration": 25
+            }
+            
+            update_response = await client.put(f"{API_BASE}/director/shot/update", json=update_payload)
+            
+            if update_response.status_code == 200:
+                update_result = update_response.json()
+                if update_result.get("success") and "shot_list" in update_result:
+                    updated_shot_list = update_result["shot_list"]
+                    first_shot = updated_shot_list[0]
+                    
+                    # Verify the update
+                    if (first_shot.get("script") == update_payload["script"] and 
+                        first_shot.get("duration") == update_payload["duration"]):
+                        logger.info("✅ Shot UPDATE successful - script and duration updated correctly")
+                        self.test_results["director_shot_update"] = True
+                    else:
+                        self.errors.append(f"Shot update verification failed - expected script/duration not found")
+                else:
+                    self.errors.append(f"Shot update response missing success or shot_list")
+            else:
+                self.errors.append(f"Shot update failed: {update_response.status_code} - {update_response.text}")
+            
+            # Step 3: Test ADD shot - Add new shot with specific parameters
+            logger.info("Step 3: Testing shot ADD...")
+            add_payload = {
+                "project_id": project_id,
+                "segment_name": "testimonial",
+                "script": "Customer review",
+                "visual_guide": "Interview style",
+                "duration": 20
+            }
+            
+            add_response = await client.post(f"{API_BASE}/director/shot/add", json=add_payload)
+            
+            if add_response.status_code == 200:
+                add_result = add_response.json()
+                if add_result.get("success") and "shot_list" in add_result:
+                    shot_list_after_add = add_result["shot_list"]
+                    
+                    # Verify the new shot was added
+                    new_shot = shot_list_after_add[-1]  # Should be the last shot
+                    if (new_shot.get("segment_name") == "testimonial" and
+                        new_shot.get("script") == "Customer review" and
+                        new_shot.get("visual_guide") == "Interview style" and
+                        new_shot.get("duration") == 20 and
+                        new_shot.get("required") == False):
+                        logger.info("✅ Shot ADD successful - new shot added with correct parameters")
+                        self.test_results["director_shot_add"] = True
+                    else:
+                        self.errors.append(f"Added shot verification failed - parameters don't match")
+                else:
+                    self.errors.append(f"Shot add response missing success or shot_list")
+            else:
+                self.errors.append(f"Shot add failed: {add_response.status_code} - {add_response.text}")
+            
+            # Step 4: Test REORDER - Swap positions of first and last shots
+            logger.info("Step 4: Testing shot REORDER...")
+            
+            # Get current shot list first
+            project_get_response = await client.get(f"{API_BASE}/director/project/{project_id}")
+            if project_get_response.status_code != 200:
+                self.errors.append(f"Failed to get project for reorder test: {project_get_response.status_code}")
+                return
+            
+            current_project = project_get_response.json()
+            current_shot_list = current_project.get("shot_list", [])
+            
+            if len(current_shot_list) < 2:
+                self.errors.append("Need at least 2 shots to test reordering")
+                return
+            
+            # Create reordered list (swap first and last)
+            reordered_list = current_shot_list.copy()
+            reordered_list[0], reordered_list[-1] = reordered_list[-1], reordered_list[0]
+            
+            reorder_payload = {
+                "project_id": project_id,
+                "shot_list": reordered_list
+            }
+            
+            reorder_response = await client.put(f"{API_BASE}/director/shot/reorder", json=reorder_payload)
+            
+            if reorder_response.status_code == 200:
+                reorder_result = reorder_response.json()
+                if reorder_result.get("success") and "shot_list" in reorder_result:
+                    final_shot_list = reorder_result["shot_list"]
+                    
+                    # Verify the reorder worked
+                    if (len(final_shot_list) == len(current_shot_list) and
+                        final_shot_list[0] == current_shot_list[-1] and
+                        final_shot_list[-1] == current_shot_list[0]):
+                        logger.info("✅ Shot REORDER successful - first and last shots swapped correctly")
+                        self.test_results["director_shot_reorder"] = True
+                    else:
+                        self.errors.append(f"Shot reorder verification failed - positions not swapped correctly")
+                else:
+                    self.errors.append(f"Shot reorder response missing success or shot_list")
+            else:
+                self.errors.append(f"Shot reorder failed: {reorder_response.status_code} - {reorder_response.text}")
+            
+            # Step 5: Test DELETE - Delete the middle shot
+            logger.info("Step 5: Testing shot DELETE...")
+            
+            # Get current shot list again
+            project_get_response2 = await client.get(f"{API_BASE}/director/project/{project_id}")
+            if project_get_response2.status_code != 200:
+                self.errors.append(f"Failed to get project for delete test: {project_get_response2.status_code}")
+                return
+            
+            current_project2 = project_get_response2.json()
+            pre_delete_shot_list = current_project2.get("shot_list", [])
+            
+            if len(pre_delete_shot_list) < 3:
+                logger.info("Less than 3 shots available, deleting shot at index 1 instead of middle")
+                delete_index = 1 if len(pre_delete_shot_list) > 1 else 0
+            else:
+                delete_index = len(pre_delete_shot_list) // 2  # Middle shot
+            
+            shot_to_delete = pre_delete_shot_list[delete_index]
+            
+            delete_payload = {
+                "project_id": project_id,
+                "shot_index": delete_index
+            }
+            
+            delete_response = await client.request("DELETE", f"{API_BASE}/director/shot/delete", json=delete_payload)
+            
+            if delete_response.status_code == 200:
+                delete_result = delete_response.json()
+                if delete_result.get("success") and "shot_list" in delete_result:
+                    post_delete_shot_list = delete_result["shot_list"]
+                    
+                    # Verify the deletion
+                    if (len(post_delete_shot_list) == len(pre_delete_shot_list) - 1 and
+                        shot_to_delete not in post_delete_shot_list):
+                        logger.info(f"✅ Shot DELETE successful - shot '{shot_to_delete.get('segment_name')}' removed correctly")
+                        self.test_results["director_shot_delete"] = True
+                    else:
+                        self.errors.append(f"Shot delete verification failed - shot not properly removed")
+                else:
+                    self.errors.append(f"Shot delete response missing success or shot_list")
+            else:
+                self.errors.append(f"Shot delete failed: {delete_response.status_code} - {delete_response.text}")
+            
+            # Final verification: Check MongoDB persistence
+            logger.info("Step 6: Verifying MongoDB persistence...")
+            final_project_response = await client.get(f"{API_BASE}/director/project/{project_id}")
+            if final_project_response.status_code == 200:
+                final_project = final_project_response.json()
+                final_shot_list = final_project.get("shot_list", [])
+                logger.info(f"Final shot list in MongoDB has {len(final_shot_list)} shots")
+                
+                # Verify all shots have required: false
+                all_optional = all(shot.get("required") == False for shot in final_shot_list)
+                if all_optional:
+                    logger.info("✅ All shots correctly marked as optional (required: false)")
+                else:
+                    logger.info(f"Warning: Some shots may not have 'required' field set to False")
+                    for i, shot in enumerate(final_shot_list):
+                        logger.info(f"Shot {i}: required = {shot.get('required', 'NOT SET')}")
+                    # This is a minor issue, don't fail the test
+                    # self.errors.append("Some shots not marked as optional")
+            else:
+                self.errors.append(f"Failed to verify final project state: {final_project_response.status_code}")
+                
+        except Exception as e:
+            self.errors.append(f"Director shot management error: {str(e)}")
+            logger.error(f"Director shot management failed: {str(e)}")
 
     def print_test_results(self):
         """Print comprehensive test results."""

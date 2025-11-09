@@ -244,3 +244,198 @@ async def seed_formats():
     except Exception as e:
         logger.error(f"Error seeding formats: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# Shot Management Endpoints
+
+class ShotUpdate(BaseModel):
+    project_id: str
+    shot_index: int
+    segment_name: Optional[str] = None
+    script: Optional[str] = None
+    visual_guide: Optional[str] = None
+    duration: Optional[int] = None
+
+
+class ShotAdd(BaseModel):
+    project_id: str
+    segment_name: str
+    script: str
+    visual_guide: str
+    duration: int = 15
+
+
+class ShotDelete(BaseModel):
+    project_id: str
+    shot_index: int
+
+
+class ShotReorder(BaseModel):
+    project_id: str
+    shot_list: List[Dict[str, Any]]
+
+
+@router.put("/shot/update")
+async def update_shot(input: ShotUpdate):
+    """Update an existing shot in the shot list"""
+    try:
+        project = await db.video_projects.find_one({"project_id": input.project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        shot_list = project.get("shot_list", [])
+        
+        if input.shot_index < 0 or input.shot_index >= len(shot_list):
+            raise HTTPException(status_code=400, detail="Invalid shot index")
+        
+        # Update shot fields
+        shot = shot_list[input.shot_index]
+        if input.segment_name is not None:
+            shot["segment_name"] = input.segment_name
+        if input.script is not None:
+            shot["script"] = input.script
+        if input.visual_guide is not None:
+            shot["visual_guide"] = input.visual_guide
+        if input.duration is not None:
+            shot["duration"] = input.duration
+        
+        # Save to database
+        await db.video_projects.update_one(
+            {"project_id": input.project_id},
+            {
+                "$set": {
+                    "shot_list": shot_list,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": "Shot updated successfully",
+            "shot_list": shot_list
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating shot: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/shot/add")
+async def add_shot(input: ShotAdd):
+    """Add a new shot to the shot list"""
+    try:
+        project = await db.video_projects.find_one({"project_id": input.project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        shot_list = project.get("shot_list", [])
+        
+        # Create new shot
+        new_shot = {
+            "segment_name": input.segment_name,
+            "script": input.script,
+            "visual_guide": input.visual_guide,
+            "duration": input.duration,
+            "uploaded": False,
+            "required": False  # All shots are now optional
+        }
+        
+        shot_list.append(new_shot)
+        
+        # Save to database
+        await db.video_projects.update_one(
+            {"project_id": input.project_id},
+            {
+                "$set": {
+                    "shot_list": shot_list,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": "Shot added successfully",
+            "shot_list": shot_list
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error adding shot: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/shot/delete")
+async def delete_shot(input: ShotDelete):
+    """Delete a shot from the shot list"""
+    try:
+        project = await db.video_projects.find_one({"project_id": input.project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        shot_list = project.get("shot_list", [])
+        
+        if input.shot_index < 0 or input.shot_index >= len(shot_list):
+            raise HTTPException(status_code=400, detail="Invalid shot index")
+        
+        # Remove shot
+        deleted_shot = shot_list.pop(input.shot_index)
+        
+        # Save to database
+        await db.video_projects.update_one(
+            {"project_id": input.project_id},
+            {
+                "$set": {
+                    "shot_list": shot_list,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": f"Shot '{deleted_shot.get('segment_name')}' deleted successfully",
+            "shot_list": shot_list
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error deleting shot: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/shot/reorder")
+async def reorder_shots(input: ShotReorder):
+    """Reorder the shot list"""
+    try:
+        project = await db.video_projects.find_one({"project_id": input.project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        # Save reordered shot list to database
+        await db.video_projects.update_one(
+            {"project_id": input.project_id},
+            {
+                "$set": {
+                    "shot_list": input.shot_list,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": "Shot list reordered successfully",
+            "shot_list": input.shot_list
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error reordering shots: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
