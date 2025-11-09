@@ -88,16 +88,26 @@ const SortableShotCard = ({ shot, index, projectId, onUpdate, onDelete, uploadin
   };
 
   const handleDeleteClick = async () => {
-    if (window.confirm(`Are you sure you want to delete "${shot.segment_name.replace('_', ' ')}"?`)) {
+    console.log('Delete button clicked for shot:', shot.segment_name, 'index:', index);
+    
+    const confirmed = window.confirm(`Are you sure you want to delete "${shot.segment_name.replace('_', ' ')}"?`);
+    console.log('User confirmation:', confirmed);
+    
+    if (confirmed) {
       try {
+        console.log('Calling deleteShot API with projectId:', projectId, 'index:', index);
         const result = await deleteShot(projectId, index);
+        console.log('Delete API response:', result);
+        
         if (result.success) {
           onDelete(result.shot_list);
           toast.success('Shot deleted successfully!');
+        } else {
+          toast.error('Failed to delete shot');
         }
       } catch (error) {
         console.error('Error deleting shot:', error);
-        toast.error('Failed to delete shot');
+        toast.error(`Failed to delete shot: ${error.message}`);
       }
     }
   };
