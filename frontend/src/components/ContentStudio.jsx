@@ -567,6 +567,9 @@ export const ContentStudio = () => {
     } catch (error) {
       console.error('Download error:', error);
       toast.error('Failed to download video');
+    }
+  };
+
   const handleDragEnd = async (event) => {
     const { active, over } = event;
 
