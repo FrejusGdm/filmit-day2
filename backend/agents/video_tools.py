@@ -18,6 +18,10 @@ PROCESSED_DIR = Path("/app/backend/processed")
 UPLOAD_DIR.mkdir(exist_ok=True)
 PROCESSED_DIR.mkdir(exist_ok=True)
 
+# ffmpeg binary paths
+FFMPEG_BIN = "/usr/bin/ffmpeg"
+FFPROBE_BIN = "/usr/bin/ffprobe"
+
 
 async def ffmpeg_merge_videos(
     input_files: List[str],
