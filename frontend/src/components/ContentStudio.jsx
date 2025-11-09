@@ -38,6 +38,234 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+// Sortable Shot Card Component
+const SortableShotCard = ({ shot, index, projectId, onUpdate, onDelete, uploadingSegment, handleSegmentUpload, handleFeedback }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    segment_name: shot.segment_name,
+    script: shot.script,
+    visual_guide: shot.visual_guide,
+    duration: shot.duration
+  });
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: shot.segment_name + index });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const handleSave = async () => {
+    try {
+      const result = await updateShot(projectId, index, editData);
+      if (result.success) {
+        onUpdate(result.shot_list);
+        setIsEditing(false);
+        toast.success('Shot updated successfully!');
+      }
+    } catch (error) {
+      console.error('Error updating shot:', error);
+      toast.error('Failed to update shot');
+    }
+  };
+
+  const handleCancel = () => {
+    setEditData({
+      segment_name: shot.segment_name,
+      script: shot.script,
+      visual_guide: shot.visual_guide,
+      duration: shot.duration
+    });
+    setIsEditing(false);
+  };
+
+  const handleDeleteClick = async () => {
+    if (window.confirm(`Are you sure you want to delete "${shot.segment_name.replace('_', ' ')}"?`)) {
+      try {
+        const result = await deleteShot(projectId, index);
+        if (result.success) {
+          onDelete(result.shot_list);
+          toast.success('Shot deleted successfully!');
+        }
+      } catch (error) {
+        console.error('Error deleting shot:', error);
+        toast.error('Failed to delete shot');
+      }
+    }
+  };
+
+  return (
+    <Card 
+      ref={setNodeRef}
+      style={style}
+      className={`transition-all ${
+        shot.uploaded 
+          ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800' 
+          : 'bg-card border-border hover:border-primary/50'
+      }`}
+    >
+      <CardContent className="pt-4 pb-4">
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 flex-1">
+              <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+                <GripVertical className="w-4 h-4 text-muted-foreground" />
+              </div>
+              {shot.uploaded ? (
+                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+              ) : (
+                <Clock className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+              )}
+              <div className="flex-1">
+                {isEditing ? (
+                  <Input
+                    value={editData.segment_name}
+                    onChange={(e) => setEditData({...editData, segment_name: e.target.value})}
+                    className="text-sm font-semibold mb-2"
+                  />
+                ) : (
+                  <h4 className="font-semibold text-sm text-foreground capitalize">
+                    {shot.segment_name.replace('_', ' ')}
+                  </h4>
+                )}
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  {isEditing ? (
+                    <Input
+                      type="number"
+                      value={editData.duration}
+                      onChange={(e) => setEditData({...editData, duration: parseInt(e.target.value)})}
+                      className="w-16 h-6 text-xs"
+                    />
+                  ) : (
+                    <Badge variant="outline" className="text-xs">
+                      {shot.duration}s
+                    </Badge>
+                  )}
+                  {shot.uploaded && !isEditing && (
+                    <button
+                      onClick={() => handleFeedback(shot.segment_name)}
+                      className="text-xs text-primary hover:underline font-semibold"
+                    >
+                      Get Feedback
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-1">
+              {isEditing ? (
+                <>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleSave}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Save className="w-4 h-4 text-green-600" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleCancel}
+                    className="h-8 w-8 p-0"
+                  >
+                    <X className="w-4 h-4 text-red-600" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setIsEditing(true)}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleDeleteClick}
+                    className="h-8 w-8 p-0"
+                  >
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+          
+          <div className="space-y-2 text-xs">
+            <div>
+              <strong className="text-foreground">Script:</strong>
+              {isEditing ? (
+                <Textarea
+                  value={editData.script}
+                  onChange={(e) => setEditData({...editData, script: e.target.value})}
+                  className="mt-1 text-xs min-h-[60px]"
+                />
+              ) : (
+                <p className="text-muted-foreground mt-1">{shot.script}</p>
+              )}
+            </div>
+            <div>
+              <strong className="text-foreground">Visual Guide:</strong>
+              {isEditing ? (
+                <Textarea
+                  value={editData.visual_guide}
+                  onChange={(e) => setEditData({...editData, visual_guide: e.target.value})}
+                  className="mt-1 text-xs min-h-[60px]"
+                />
+              ) : (
+                <p className="text-muted-foreground mt-1">{shot.visual_guide}</p>
+              )}
+            </div>
+          </div>
+
+          {!shot.uploaded && !isEditing && (
+            <Button
+              size="sm"
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'video/*';
+                input.onchange = (e) => {
+                  const file = e.target.files[0];
+                  if (file) handleSegmentUpload(shot, file);
+                };
+                input.click();
+              }}
+              disabled={uploadingSegment === shot.segment_name}
+              className="w-full"
+              variant="outline"
+            >
+              {uploadingSegment === shot.segment_name ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Footage
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 export const ContentStudio = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();
@@ -49,10 +277,25 @@ export const ContentStudio = () => {
   const [shotList, setShotList] = useState([]);
   const [matchedFormat, setMatchedFormat] = useState(null);
   const [uploadingSegment, setUploadingSegment] = useState(null);
+  const [showAddShot, setShowAddShot] = useState(false);
+  const [newShotData, setNewShotData] = useState({
+    segment_name: '',
+    script: '',
+    visual_guide: '',
+    duration: 15
+  });
   
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
