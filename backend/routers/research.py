@@ -152,7 +152,7 @@ async def research_health_check():
     """Check if research service is properly configured"""
     try:
         service = get_youtube_research_service()
-        await service.initialize_index()
+        service.initialize_index()
         
         return {
             "success": True,
