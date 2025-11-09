@@ -19,10 +19,20 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 @router.get("/google")
-async def google_login():
+async def google_login(request: Request):
     """Initiate Google OAuth login."""
     client_id = os.getenv('GOOGLE_CLIENT_ID')
-    redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
+    
+    # Auto-detect redirect URI based on request host
+    host = request.headers.get('host', 'localhost:8001')
+    is_production = 'emergentagent.com' in host or 'https' in str(request.base_url)
+    
+    if is_production:
+        # Production URL
+        redirect_uri = f"https://{host}/api/auth/oauth/google/callback"
+    else:
+        # Development URL
+        redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
     
     # Check if credentials are configured
     if not client_id or not os.getenv('GOOGLE_CLIENT_SECRET'):
