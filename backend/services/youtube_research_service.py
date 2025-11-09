@@ -225,9 +225,22 @@ Be specific and actionable. Focus on patterns that can be replicated.
             if len(text) > max_chars:
                 text = text[:max_chars]
             
-            # Get embeddings from Vertex AI
-            embeddings = self.embedding_model.get_embeddings([text])
-            return embeddings[0].values
+            # Use the newer prediction API
+            endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/textembedding-gecko@003"
+            
+            # Create prediction client
+            from google.cloud import aiplatform_v1
+            client = aiplatform_v1.PredictionServiceClient(
+                client_options={"api_endpoint": f"{self.location}-aiplatform.googleapis.com"}
+            )
+            
+            # Prepare the request
+            instances = [{"content": text}]
+            response = client.predict(endpoint=endpoint, instances=instances)
+            
+            # Extract embedding from response
+            embedding = response.predictions[0]['embeddings']['values']
+            return embedding
         except Exception as e:
             logger.error(f"Error generating embedding: {e}")
             raise
