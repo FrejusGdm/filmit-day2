@@ -99,22 +99,17 @@ class DirectorWorkflow:
     def route_from_director(self, state: DirectorState) -> str:
         """Determine which agent to route to next"""
         current_step = state.get("current_step", "initial")
-        messages = state.get("messages", [])
-        
-        # Check if there's a new user message that needs processing
-        has_new_user_message = any(isinstance(m, HumanMessage) for m in messages[-2:])
         
         # For initial project creation, go through format matching and script planning
         if current_step == "initial":
             return "format_matcher"
         elif current_step == "format_matched":
             return "script_planner"
-        elif current_step == "script_planned":
-            # If user sent a new message, provide recording guidance
-            if has_new_user_message:
-                return "recording_guide"
+        elif current_step in ["script_planned", "recording", "segments_uploaded"]:
+            # Once script is planned, director handles all conversation
+            # Director will internally route to specialized agents based on intent
             return "end"
-        elif current_step == "segments_uploaded":
+        elif current_step == "editing_ready":
             return "video_editor"
         elif current_step == "video_edited":
             return "export"
