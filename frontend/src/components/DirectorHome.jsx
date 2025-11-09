@@ -317,9 +317,15 @@ export const DirectorHome = () => {
                       </div>
 
                       <div className="bg-accent/10 rounded-lg p-3 border border-accent/20">
-                        <p className="text-xs text-muted-foreground">
-                          💡 <strong>Tip:</strong> Leave blank to use smart defaults, or customize to focus on specific viral content in your niche
+                        <p className="text-xs text-muted-foreground mb-2">
+                          💡 <strong>How it works:</strong>
                         </p>
+                        <ul className="text-xs text-muted-foreground space-y-1 ml-4 list-disc">
+                          <li>We analyze viral content from your hashtags & references</li>
+                          <li>Extract what makes them successful (hooks, pacing, format)</li>
+                          <li>Apply those patterns to your video script & shot list</li>
+                          <li>Leave blank to use smart defaults based on your prompt</li>
+                        </ul>
                       </div>
                     </div>
                   )}
