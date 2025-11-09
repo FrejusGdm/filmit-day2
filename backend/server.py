@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
 # Import routers
-from routers import videos, suggestions, chat, trends
+from routers import videos, suggestions, chat, trends, director
 from services.tiktok_service import tiktok_service
 
 ROOT_DIR = Path(__file__).parent
