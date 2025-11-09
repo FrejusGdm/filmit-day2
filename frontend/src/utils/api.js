@@ -196,3 +196,59 @@ export const getDirectorProject = async (projectId) => {
   });
   return response.json();
 };
+
+
+// Shot Management APIs
+
+// Update a shot
+export const updateShot = async (projectId, shotIndex, updates) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/shot/update`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_id: projectId,
+      shot_index: shotIndex,
+      ...updates
+    })
+  });
+  return response.json();
+};
+
+// Add a new shot
+export const addShot = async (projectId, shotData) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/shot/add`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_id: projectId,
+      ...shotData
+    })
+  });
+  return response.json();
+};
+
+// Delete a shot
+export const deleteShot = async (projectId, shotIndex) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/shot/delete`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_id: projectId,
+      shot_index: shotIndex
+    })
+  });
+  return response.json();
+};
+
+// Reorder shots
+export const reorderShots = async (projectId, shotList) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/shot/reorder`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_id: projectId,
+      shot_list: shotList
+    })
+  });
+  return response.json();
+};
