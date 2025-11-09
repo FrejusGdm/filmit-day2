@@ -4,17 +4,39 @@ import { Card, CardContent } from './ui/card';
 import { Textarea } from './ui/textarea';
 import { Badge } from './ui/badge';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { Input } from './ui/input';
 import { 
   Sparkles, Upload, X, Send, Video, CheckCircle, XCircle, 
-  Film, Loader2, User, Clock, ChevronLeft, FolderOpen
+  Film, Loader2, User, Clock, ChevronLeft, FolderOpen, 
+  Edit2, Trash2, Save, Plus, GripVertical
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   sendDirectorMessage,
   getDirectorProject,
-  uploadDirectorSegment
+  uploadDirectorSegment,
+  updateShot,
+  addShot,
+  deleteShot,
+  reorderShots
 } from '../utils/api';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 export const ContentStudio = () => {
   const navigate = useNavigate();
