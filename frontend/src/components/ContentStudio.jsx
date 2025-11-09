@@ -6,15 +6,37 @@ import { Badge } from './ui/badge';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { 
   Sparkles, Upload, X, Send, Video, CheckCircle, XCircle, 
-  Film, Loader2, User, Clock, ChevronLeft, FolderOpen
+  Film, Loader2, User, Clock, ChevronLeft, FolderOpen, Clapperboard,
+  Download, Settings
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   sendDirectorMessage,
   getDirectorProject,
-  uploadDirectorSegment
+  uploadDirectorSegment,
+  assembleProjectVideo,
+  getAssemblyStatus,
+  downloadAssembledVideo
 } from '../utils/api';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
+import { Label } from "./ui/label";
+import { Switch } from "./ui/switch";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Progress } from "./ui/progress";
 
 export const ContentStudio = () => {
   const navigate = useNavigate();
