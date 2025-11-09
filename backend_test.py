@@ -68,6 +68,9 @@ class TrendleAPITester:
             
             # Test 6: Chat API
             await self.test_chat_api(client)
+            
+            # Test 7: Director Workflow Integration
+            await self.test_director_workflow(client)
         
         # Print results
         self.print_test_results()
