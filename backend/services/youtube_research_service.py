@@ -36,10 +36,9 @@ class YouTubeResearchService:
         self.index = LocalIndex(str(self.index_path))
         
         # Initialize Google Vertex AI for embeddings
-        project_id = os.environ.get('GOOGLE_CLOUD_PROJECT', 'filmit-477707')
-        location = os.environ.get('GOOGLE_CLOUD_LOCATION', 'us-central1')
-        aiplatform.init(project=project_id, location=location)
-        self.embedding_model = TextEmbeddingModel.from_pretrained("textembedding-gecko@003")
+        self.project_id = os.environ.get('GOOGLE_CLOUD_PROJECT', 'filmit-477707')
+        self.location = os.environ.get('GOOGLE_CLOUD_LOCATION', 'us-central1')
+        aiplatform.init(project=self.project_id, location=self.location)
         
         logger.info("YouTube Research Service initialized with Vertex AI embeddings")
     
