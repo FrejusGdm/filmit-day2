@@ -34,7 +34,13 @@ class YouTubeResearchService:
         self.index_path.mkdir(exist_ok=True)
         self.index = LocalIndex(str(self.index_path))
         
-        logger.info("YouTube Research Service initialized")
+        # Initialize Google Vertex AI for embeddings
+        project_id = os.environ.get('GOOGLE_CLOUD_PROJECT', 'filmit-477707')
+        location = os.environ.get('GOOGLE_CLOUD_LOCATION', 'us-central1')
+        aiplatform.init(project=project_id, location=location)
+        self.embedding_model = TextEmbeddingModel.from_pretrained("textembedding-gecko@003")
+        
+        logger.info("YouTube Research Service initialized with Vertex AI embeddings")
     
     def initialize_index(self):
         """Initialize or load the Vectra index"""
