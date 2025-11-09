@@ -39,6 +39,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/workspace" element={<WorkspaceEnhanced />} />
+          <Route path="/director" element={<DirectorHome />} />
+          <Route path="/director/studio/:projectId" element={<ContentStudio />} />
+          <Route path="/director/projects" element={<DirectorProjects />} />
         </Routes>
       </BrowserRouter>
     </div>
