@@ -322,7 +322,7 @@ async def ffmpeg_adjust_audio(
             audio_filter = f"volume={volume}"
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-af', audio_filter,
             '-c:v', 'copy',
