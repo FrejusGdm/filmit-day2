@@ -433,6 +433,18 @@ frontend:
         agent: "testing"
         comment: "Toast notification system using Sonner library is fully functional. Toaster component is properly configured with position='top-right' and richColors enabled. All toast notifications appear correctly with appropriate styling and timing. Success toasts (green) and error toasts (red) display with correct colors and icons."
 
+  - task: "Director Shot List Management UI"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/components/ContentStudio.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Enhanced shot list with comprehensive flexibility. Added drag-and-drop reordering using @dnd-kit library. Each shot card now has inline editing (edit/save/cancel buttons), delete button with confirmation dialog, and drag handle. Added 'Add Shot' button at top that shows form for new shots. Removed 'Required' badge display as all shots are now optional. API utilities updated with updateShot, addShot, deleteShot, reorderShots functions. Needs frontend testing."
+
 metadata:
   created_by: "main_agent"
   version: "3.0"
