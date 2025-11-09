@@ -48,13 +48,12 @@ export const LandingPage = () => {
   ];
 
   const handleGetStarted = () => {
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    
-    if (isLoggedIn) {
-      navigate('/workspace');
-    } else {
-      navigate('/login');
-    }
+    // Always go to Director (simpler UX)
+    navigate('/director');
+  };
+  
+  const handleQuickAnalysis = () => {
+    navigate('/workspace');
   };
 
   return (
