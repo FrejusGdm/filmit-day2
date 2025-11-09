@@ -38,14 +38,17 @@ function App() {
     <div className="App">
       <Toaster position="top-right" richColors />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/workspace" element={<WorkspaceEnhanced />} />
-          <Route path="/director" element={<DirectorHome />} />
-          <Route path="/director/studio/:projectId" element={<ContentStudio />} />
-          <Route path="/director/projects" element={<DirectorProjects />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/workspace" element={<ProtectedRoute><WorkspaceEnhanced /></ProtectedRoute>} />
+            <Route path="/director" element={<ProtectedRoute><DirectorHome /></ProtectedRoute>} />
+            <Route path="/director/studio/:projectId" element={<ProtectedRoute><ContentStudio /></ProtectedRoute>} />
+            <Route path="/director/projects" element={<ProtectedRoute><DirectorProjects /></ProtectedRoute>} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </div>
   );
