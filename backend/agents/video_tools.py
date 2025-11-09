@@ -171,7 +171,7 @@ async def ffmpeg_add_subtitles(
         )
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', drawtext,
             '-codec:a', 'copy',
