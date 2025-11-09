@@ -382,9 +382,10 @@ export const DirectorHome = () => {
                         <p className="text-xs opacity-70">
                           {sample.details}
                         </p>
-                        <div className="mt-2 pt-2 border-t border-current/10">
-                          <p className="text-xs opacity-60 font-mono">
-                            ✨ Auto-fills research seeds
+                        <div className="mt-2 pt-2 border-t border-current/10 flex items-center gap-2">
+                          <Zap className="w-3 h-3 opacity-60" />
+                          <p className="text-xs opacity-60 font-semibold">
+                            Auto-fills hashtags & references
                           </p>
                         </div>
                       </div>
