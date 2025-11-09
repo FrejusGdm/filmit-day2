@@ -130,7 +130,7 @@ async def list_all_formats():
         service = get_youtube_research_service()
         
         # Initialize index if not already done
-        await service.initialize_index()
+        service.initialize_index()
         
         # Get all items from index
         # Note: Vectra doesn't have a "list all" method, so we'll search with empty query
