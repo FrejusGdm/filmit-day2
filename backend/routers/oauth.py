@@ -176,12 +176,11 @@ async def google_callback(request: Request, code: str = None, state: str = None,
             logger.info(f"New user created via Google OAuth: {email}")
         
         # Create JWT tokens
-        access_token = create_access_token(data={"sub": user_id, "email": email})
-        refresh_token = create_refresh_token(data={"sub": user_id})
+        jwt_access_token = create_access_token(data={"sub": user_id, "email": email})
+        jwt_refresh_token = create_refresh_token(data={"sub": user_id})
         
-        # Redirect to frontend with tokens
-        frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
-        callback_url = f"{frontend_url}/auth/callback?access_token={access_token}&refresh_token={refresh_token}"
+        # Redirect to frontend with tokens (use already determined frontend_url)
+        callback_url = f"{frontend_url}/auth/callback?access_token={jwt_access_token}&refresh_token={jwt_refresh_token}"
         
         return RedirectResponse(url=callback_url)
     
@@ -189,5 +188,8 @@ async def google_callback(request: Request, code: str = None, state: str = None,
         raise
     except Exception as e:
         logger.error(f"Google OAuth callback error: {str(e)}")
-        frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
-        return RedirectResponse(url=f"{frontend_url}/login?error=oauth_failed")
+        # Use production or dev URL based on host
+        host = request.headers.get('host', 'localhost:8001')
+        is_production = 'emergentagent.com' in host
+        error_url = f"https://{host}/login?error=oauth_failed" if is_production else "http://localhost:3000/login?error=oauth_failed"
+        return RedirectResponse(url=error_url)
