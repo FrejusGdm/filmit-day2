@@ -184,13 +184,16 @@ optimize_for_platform(merged_video, platform)
 ✅ **ffmpeg** - Installed via apt-get
 - Version: 5.1.7
 - Location: `/usr/bin/ffmpeg`
+- Absolute path configured in `video_tools.py`
 
 ✅ **Python Libraries** - Already in requirements.txt
 - ffmpeg-python==0.2.0
 - All other dependencies present
 
-### No Additional Setup Required
-Everything is installed and configured!
+### Setup Complete
+- ffmpeg binary paths hardcoded: `/usr/bin/ffmpeg` and `/usr/bin/ffprobe`
+- All subprocess calls use absolute paths to avoid PATH issues
+- Verified working in Python environment
 
 ## Testing the Feature
 
