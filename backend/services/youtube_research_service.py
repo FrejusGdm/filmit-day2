@@ -183,7 +183,7 @@ Be specific and actionable. Focus on patterns that can be replicated.
                 system_message="You are an expert video analyst specializing in viral content formats and engagement patterns."
             ).with_model("openai", "gpt-4")
             
-            response = await llm.achat([UserMessage(content=context)])
+            response = llm.send_message(context)
             
             # Extract JSON from response
             response_text = response.content
