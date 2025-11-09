@@ -174,7 +174,8 @@ class DirectorWorkflow:
         """
         llm = LlmChat(
             api_key=self.api_key,
-            session_id="intent_detector"
+            session_id="intent_detector",
+            system_message="You are an intent detection system."
         ).with_model("anthropic", "claude-3-7-sonnet-20250219")
         
         context = self._build_director_context(state)
