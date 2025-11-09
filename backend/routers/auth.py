@@ -8,9 +8,13 @@ import logging
 from schemas.user import UserCreate, UserLogin, UserResponse, Token, RefreshTokenRequest
 from utils.security import verify_password, get_password_hash, create_access_token, create_refresh_token, verify_token
 from utils.auth_dependencies import get_current_user
+from routers import oauth
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 logger = logging.getLogger(__name__)
+
+# Include OAuth routes
+router.include_router(oauth.router)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
