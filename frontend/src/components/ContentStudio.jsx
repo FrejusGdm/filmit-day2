@@ -181,6 +181,69 @@ export const ContentStudio = () => {
     }
   };
 
+  const allSegmentsUploaded = () => {
+    return shotList.length > 0 && shotList.every(shot => shot.uploaded);
+  };
+
+  const handleStartAssembly = async () => {
+    setIsAssembling(true);
+    setAssemblyProgress(0);
+    
+    try {
+      const result = await assembleProjectVideo(projectId, assemblyOptions);
+      
+      setAssemblyId(result.assembly_id);
+      setAssemblyStatus('processing');
+      toast.success('Video assembly started!');
+      
+      // Start polling for status
+      pollAssemblyStatus(result.assembly_id);
+      
+    } catch (error) {
+      console.error('Assembly error:', error);
+      toast.error('Failed to start video assembly');
+      setIsAssembling(false);
+    }
+  };
+
+  const pollAssemblyStatus = async (id) => {
+    const checkStatus = async () => {
+      try {
+        const status = await getAssemblyStatus(id);
+        
+        setAssemblyProgress(status.progress);
+        setAssemblyStatus(status.status);
+        
+        if (status.status === 'completed') {
+          setIsAssembling(false);
+          toast.success('Video assembly complete! Ready to download.');
+        } else if (status.status === 'failed') {
+          setIsAssembling(false);
+          toast.error(`Assembly failed: ${status.error || 'Unknown error'}`);
+        } else {
+          // Continue polling
+          setTimeout(() => checkStatus(), 2000);
+        }
+      } catch (error) {
+        console.error('Status check error:', error);
+        setIsAssembling(false);
+        toast.error('Failed to check assembly status');
+      }
+    };
+    
+    checkStatus();
+  };
+
+  const handleDownloadVideo = async () => {
+    try {
+      await downloadAssembledVideo(assemblyId);
+      toast.success('Video download started!');
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error('Failed to download video');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-sky">
       {/* Navigation */}
