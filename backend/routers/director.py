@@ -284,6 +284,51 @@ async def assemble_project_video(request: AssembleVideoRequest):
         
         # Get project details
         project = await db.video_projects.find_one({"project_id": project_id}, {"_id": 0})
+        
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        
+        # Get shot list
+        shot_list = project.get("shot_list", [])
+        if not shot_list:
+            raise HTTPException(status_code=400, detail="Project has no shot list")
+        
+        # Get uploaded segments
+        segment_paths = await assembly_service.get_project_segments(project_id)
+        
+        if not segment_paths:
+            raise HTTPException(
+                status_code=400, 
+                detail="No video segments found. Please upload segments first."
+            )
+        
+        logger.info(f"Starting assembly for project {project_id} with {len(segment_paths)} segments")
+        
+        # Convert options to dict
+        options_dict = request.options.model_dump() if request.options else {}
+        
+        # Start assembly
+        assembly_id = await assembly_service.start_assembly(
+            project_id=project_id,
+            segment_paths=segment_paths,
+            shot_list=shot_list,
+            options=options_dict
+        )
+        
+        return {
+            "success": True,
+            "assembly_id": assembly_id,
+            "message": f"Video assembly started. Processing {len(segment_paths)} segments.",
+            "segments_count": len(segment_paths)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error starting video assembly: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Shot Management Endpoints
 
 class ShotUpdate(BaseModel):
@@ -323,30 +368,6 @@ async def update_shot(input: ShotUpdate):
             raise HTTPException(status_code=404, detail="Project not found")
         
         # Get shot list
-        shot_list = project.get("shot_list", [])
-        if not shot_list:
-            raise HTTPException(status_code=400, detail="Project has no shot list")
-        
-        # Get uploaded segments
-        segment_paths = await assembly_service.get_project_segments(project_id)
-        
-        if not segment_paths:
-            raise HTTPException(
-                status_code=400, 
-                detail="No video segments found. Please upload segments first."
-            )
-        
-        logger.info(f"Starting assembly for project {project_id} with {len(segment_paths)} segments")
-        
-        # Convert options to dict
-        options_dict = request.options.model_dump() if request.options else {}
-        
-        # Start assembly
-        assembly_id = await assembly_service.start_assembly(
-            project_id=project_id,
-            segment_paths=segment_paths,
-            shot_list=shot_list,
-            options=options_dict
         shot_list = project.get("shot_list", [])
         
         if input.shot_index < 0 or input.shot_index >= len(shot_list):
