@@ -54,6 +54,8 @@ class DirectorWorkflow:
     def __init__(self, db: AsyncIOMotorDatabase, api_key: str):
         self.db = db
         self.api_key = api_key
+        self.feedback_agent = FeedbackAgent(api_key)
+        self.shot_list_manager = ShotListManager(api_key)
         self.graph = self._build_graph()
         
     def _build_graph(self) -> StateGraph:
