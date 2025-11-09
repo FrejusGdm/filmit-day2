@@ -600,7 +600,7 @@ class TrendleAPITester:
                 "shot_index": delete_index
             }
             
-            delete_response = await client.delete(f"{API_BASE}/director/shot/delete", json=delete_payload)
+            delete_response = await client.request("DELETE", f"{API_BASE}/director/shot/delete", json=delete_payload)
             
             if delete_response.status_code == 200:
                 delete_result = delete_response.json()
