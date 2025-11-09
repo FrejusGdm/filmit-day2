@@ -6,10 +6,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Separator } from './ui/separator';
 import { Eye, EyeOff, Sparkles, TrendingUp, BarChart3, Zap, Film, Scissors } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -19,19 +22,13 @@ export const LoginPage = () => {
 
   const handleSocialLogin = (provider) => {
     setIsLoading(true);
-    toast.success(`Connecting to ${provider}...`, {
-      description: 'This is a frontend prototype. OAuth integration would happen here.'
+    toast.info(`Social login with ${provider}`, {
+      description: 'OAuth integration coming soon. Please use email/password for now.'
     });
-    
-    setTimeout(() => {
-      setIsLoading(false);
-      toast.success(`Successfully connected to ${provider}!`);
-      localStorage.setItem('isLoggedIn', 'true');
-      setTimeout(() => navigate('/workspace'), 500);
-    }, 1500);
+    setIsLoading(false);
   };
 
-  const handleEmailLogin = (e) => {
+  const handleEmailLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     
@@ -41,14 +38,14 @@ export const LoginPage = () => {
       return;
     }
     
-    setTimeout(() => {
-      toast.success('Login successful!', {
-        description: 'Welcome to your AI content director.'
-      });
-      setIsLoading(false);
-      localStorage.setItem('isLoggedIn', 'true');
-      setTimeout(() => navigate('/workspace'), 500);
-    }, 1000);
+    const result = await login(formData.email, formData.password);
+    setIsLoading(false);
+    
+    if (result.success) {
+      // Redirect to the page they tried to access, or to director home
+      const from = location.state?.from?.pathname || '/director';
+      setTimeout(() => navigate(from), 500);
+    }
   };
 
   return (
