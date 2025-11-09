@@ -348,6 +348,85 @@ class TrendleAPITester:
             self.errors.append(f"Chat API error: {str(e)}")
             logger.error(f"Chat API failed: {str(e)}")
     
+    async def test_director_workflow(self, client: httpx.AsyncClient):
+        """Test Director AI workflow integration."""
+        logger.info("Testing Director AI workflow...")
+        
+        try:
+            # Test 1: Seed viral formats
+            logger.info("Testing viral formats seeding...")
+            seed_response = await client.post(f"{API_BASE}/director/seed-formats")
+            
+            if seed_response.status_code == 200:
+                seed_result = seed_response.json()
+                logger.info(f"Formats seeded: {seed_result.get('message')}")
+                self.test_results["director_seed_formats"] = True
+            else:
+                self.errors.append(f"Seed formats failed: {seed_response.status_code} - {seed_response.text}")
+            
+            # Test 2: Create Director project
+            logger.info("Testing Director project creation...")
+            project_payload = {
+                "user_goal": "Create a product demo for my SaaS startup for YouTube",
+                "product_type": "b2b",
+                "target_platform": "YouTube"
+            }
+            
+            project_response = await client.post(f"{API_BASE}/director/project", json=project_payload)
+            
+            if project_response.status_code == 200:
+                project_result = project_response.json()
+                project_id = project_result.get("project_id")
+                
+                logger.info(f"Project created: {project_id}")
+                logger.info(f"Current step: {project_result.get('current_step')}")
+                logger.info(f"Matched format: {project_result.get('matched_format', {}).get('name', 'None')}")
+                logger.info(f"Shot list items: {len(project_result.get('shot_list', []))}")
+                
+                # Verify expected format matching for B2B YouTube
+                matched_format = project_result.get('matched_format')
+                if matched_format and matched_format.get('name') == 'YC Demo Day Classic':
+                    logger.info("✅ Correctly matched YC Demo Day Classic format for B2B YouTube")
+                
+                self.test_results["director_project_creation"] = True
+                
+                # Test 3: Send message to project
+                if project_id:
+                    logger.info("Testing Director message...")
+                    message_payload = {
+                        "project_id": project_id,
+                        "message": "I'm ready to start recording"
+                    }
+                    
+                    message_response = await client.post(f"{API_BASE}/director/message", json=message_payload)
+                    
+                    if message_response.status_code == 200:
+                        message_result = message_response.json()
+                        logger.info(f"Message response: {len(message_result.get('message', ''))} characters")
+                        logger.info(f"Next instruction: {message_result.get('next_instruction', 'None')}")
+                        self.test_results["director_message"] = True
+                    else:
+                        self.errors.append(f"Director message failed: {message_response.status_code} - {message_response.text}")
+                    
+                    # Test 4: Retrieve project
+                    logger.info("Testing Director project retrieval...")
+                    get_response = await client.get(f"{API_BASE}/director/project/{project_id}")
+                    
+                    if get_response.status_code == 200:
+                        get_result = get_response.json()
+                        logger.info(f"Project retrieved: {get_result.get('project_id')}")
+                        logger.info(f"User goal: {get_result.get('user_goal', '')[:50]}...")
+                        self.test_results["director_project_retrieval"] = True
+                    else:
+                        self.errors.append(f"Director project retrieval failed: {get_response.status_code}")
+                        
+            else:
+                self.errors.append(f"Director project creation failed: {project_response.status_code} - {project_response.text}")
+                
+        except Exception as e:
+            self.errors.append(f"Director workflow error: {str(e)}")
+            logger.error(f"Director workflow failed: {str(e)}")
+
     def print_test_results(self):
         """Print comprehensive test results."""
         logger.info("\n" + "="*60)
