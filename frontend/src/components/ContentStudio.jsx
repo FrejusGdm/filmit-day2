@@ -280,6 +280,48 @@ const SortableShotCard = ({ shot, index, projectId, onUpdate, onDelete, uploadin
   );
 };
 
+// Function to convert markdown to plain text
+const markdownToPlainText = (text) => {
+  if (!text) return '';
+  
+  return text
+    // Remove headers (###, ##, #)
+    .replace(/^#{1,6}\s+/gm, '')
+    // Remove bold (**text** or __text__)
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    // Remove italic (*text* or _text_)
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    // Remove strikethrough (~~text~~)
+    .replace(/~~(.*?)~~/g, '$1')
+    // Remove inline code (`code`)
+    .replace(/`([^`]+)`/g, '$1')
+    // Remove code blocks (```code```)
+    .replace(/```[\s\S]*?```/g, '')
+    // Remove links [text](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Remove images ![alt](url)
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    // Remove horizontal rules (---, ___, ***)
+    .replace(/^[\*\-_]{3,}\s*$/gm, '')
+    // Remove blockquotes (>)
+    .replace(/^>\s+/gm, '')
+    // Remove list markers (-, *, +, 1.)
+    .replace(/^\s*[-\*\+]\s+/gm, '• ')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    // Remove extra whitespace
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+};
+
+// Function to extract clean user goal without research context
+const extractCleanUserGoal = (userGoal) => {
+  if (!userGoal) return '';
+  
+  // Split by research context marker and return only the first part
+  const parts = userGoal.split(/\[Research Context for AI Director\]:/i);
+  return parts[0].trim();
+};
+
 export const ContentStudio = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();
@@ -336,10 +378,16 @@ export const ContentStudio = () => {
         setMatchedFormat(projectData.matched_format);
       }
       
-      // Initialize messages
+      // Initialize messages with brief summary
+      const shotCount = projectData.shot_list ? projectData.shot_list.length : 0;
+      const formatName = projectData.matched_format ? projectData.matched_format.name : 'a viral format';
+      const platform = projectData.target_platform || 'your platform';
+      
+      const summary = `You're creating content for ${platform} using the "${formatName}" format with ${shotCount} shots to film.`;
+      
       setMessages([{
         role: 'assistant',
-        content: `🎬 **Project Loaded: ${projectData.user_goal}**\n\nI've created your shot list based on the best viral format for your content. Ready to start recording?`,
+        content: `I've created your shot list based on the best viral format for your content. ${summary} Ready to start recording?`,
         timestamp: new Date()
       }]);
     } catch (error) {
@@ -547,7 +595,7 @@ export const ContentStudio = () => {
               <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="pt-4 pb-4">
                   <h3 className="text-sm font-semibold text-muted-foreground mb-2">Project Goal</h3>
-                  <p className="text-sm text-foreground">{project.user_goal}</p>
+                  <p className="text-sm text-foreground">{extractCleanUserGoal(project.user_goal)}</p>
                 </CardContent>
               </Card>
             )}
@@ -700,7 +748,7 @@ export const ContentStudio = () => {
                   } shadow-lg`}>
                     <CardContent className="pt-4 pb-4">
                       <div className="text-sm leading-relaxed whitespace-pre-wrap font-sans">
-                        {message.content}
+                        {message.role === 'assistant' ? markdownToPlainText(message.content) : message.content}
                       </div>
                     </CardContent>
                   </Card>
@@ -752,7 +800,7 @@ export const ContentStudio = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setInputValue("What's my project status?");
+                    setInputValue("Please provide a comprehensive project status. Include: 1) Overall creative vision and format we're using, 2) Complete shot list with what's been filmed and what's remaining, 3) Quality assessment of uploaded shots so far, 4) Any creative adjustments or suggestions based on progress, 5) Estimated completion percentage and next steps.");
                     textareaRef.current?.focus();
                   }}
                   className="text-xs"
@@ -763,12 +811,12 @@ export const ContentStudio = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setInputValue("What should I record next?");
+                    setInputValue("Please explain the next shot I need to record. Include: 1) Which shot it is in the sequence, 2) What the script and visual guide are for this shot, 3) Any specific tips or techniques for filming this shot effectively, 4) How this shot fits into the overall narrative. Do I have any questions before I start filming?");
                     textareaRef.current?.focus();
                   }}
                   className="text-xs"
                 >
-                  🎥 What's Next?
+                  🎥 Next Shot
                 </Button>
                 {shotList.some(s => s.uploaded) && (
                   <Button
