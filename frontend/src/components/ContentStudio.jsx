@@ -99,10 +99,16 @@ export const ContentStudio = () => {
         setMatchedFormat(projectData.matched_format);
       }
       
-      // Initialize messages
+      // Initialize messages with brief summary
+      const shotCount = projectData.shot_list ? projectData.shot_list.length : 0;
+      const formatName = projectData.matched_format ? projectData.matched_format.name : 'a viral format';
+      const platform = projectData.target_platform || 'your platform';
+      
+      const summary = `You're creating content for ${platform} using the "${formatName}" format with ${shotCount} shots to film.`;
+      
       setMessages([{
         role: 'assistant',
-        content: `🎬 Project Loaded: ${extractCleanUserGoal(projectData.user_goal)}\n\nI've created your shot list based on the best viral format for your content. Ready to start recording?`,
+        content: `I've created your shot list based on the best viral format for your content. ${summary} Ready to start recording?`,
         timestamp: new Date()
       }]);
     } catch (error) {
