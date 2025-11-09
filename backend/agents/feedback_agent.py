@@ -171,7 +171,8 @@ async def get_overall_project_feedback(
     
     llm = LlmChat(
         api_key=api_key,
-        session_id="project_overview"
+        session_id="project_overview",
+        system_message="You are a project guidance expert."
     ).with_model("anthropic", "claude-3-7-sonnet-20250219")
     
     # Build shot status summary
