@@ -463,7 +463,7 @@ export const ContentStudio = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setInputValue("What's my project status?");
+                    setInputValue("Please provide a comprehensive project status. Include: 1) Overall creative vision and format we're using, 2) Complete shot list with what's been filmed and what's remaining, 3) Quality assessment of uploaded shots so far, 4) Any creative adjustments or suggestions based on progress, 5) Estimated completion percentage and next steps.");
                     textareaRef.current?.focus();
                   }}
                   className="text-xs"
@@ -474,12 +474,12 @@ export const ContentStudio = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setInputValue("What should I record next?");
+                    setInputValue("Please explain the next shot I need to record. Include: 1) Which shot it is in the sequence, 2) What the script and visual guide are for this shot, 3) Any specific tips or techniques for filming this shot effectively, 4) How this shot fits into the overall narrative. Do I have any questions before I start filming?");
                     textareaRef.current?.focus();
                   }}
                   className="text-xs"
                 >
-                  🎥 What's Next?
+                  🎥 Next Shot
                 </Button>
                 {shotList.some(s => s.uploaded) && (
                   <Button
