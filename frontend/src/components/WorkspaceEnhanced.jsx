@@ -793,6 +793,71 @@ export const WorkspaceEnhanced = () => {
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Director Mode - Shot List Display */}
+          {directorMode && shotList && shotList.length > 0 && (
+            <Card className="border-primary/30 shadow-xl bg-primary/5 backdrop-blur-sm animate-slide-up mb-6">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                    <Film className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground">Shot List</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {shotList.filter(s => s.uploaded).length} / {shotList.length} segments recorded
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  {shotList.map((shot, index) => (
+                    <div 
+                      key={index}
+                      className={`p-4 rounded-lg border-2 transition-all ${
+                        shot.uploaded 
+                          ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800' 
+                          : 'bg-card border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          {shot.uploaded ? (
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                          ) : (
+                            <Clock className="w-5 h-5 text-muted-foreground" />
+                          )}
+                          <h4 className="font-semibold text-foreground capitalize">
+                            {shot.segment_name.replace('_', ' ')}
+                          </h4>
+                          <Badge variant="outline" className="text-xs">
+                            {shot.duration}s
+                          </Badge>
+                        </div>
+                        {shot.required && !shot.uploaded && (
+                          <Badge variant="destructive" className="text-xs">Required</Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-2">
+                        <strong>Script:</strong> {shot.script}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        <strong>Visual Guide:</strong> {shot.visual_guide}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                
+                {matchedFormat && (
+                  <div className="mt-4 p-4 rounded-lg bg-accent/10 border border-accent/30">
+                    <p className="text-sm font-semibold text-foreground mb-1">📊 Matched Format</p>
+                    <p className="text-sm text-muted-foreground">
+                      <strong>{matchedFormat.name}</strong> - {matchedFormat.description}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Input Area */}
           <Card className="border-border/50 shadow-xl bg-card/95 backdrop-blur-sm sticky bottom-4 animate-slide-up" style={{ animationDelay: '0.2s' }}>
             <CardContent className="pt-6">
