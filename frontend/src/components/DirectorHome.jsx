@@ -337,9 +337,6 @@ export const DirectorHome = () => {
 
           {/* Sample Prompts */}
           <div className="space-y-4">
-            <p className="text-sm font-semibold text-muted-foreground text-center">
-              Or try a sample prompt:
-            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {samplePrompts.map((sample, i) => (
                 <Card 
