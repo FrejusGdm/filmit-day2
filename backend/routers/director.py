@@ -397,15 +397,14 @@ async def update_shot(input: ShotUpdate):
         
         return {
             "success": True,
-            "assembly_id": assembly_id,
-            "message": f"Video assembly started. Processing {len(segment_paths)} segments.",
-            "segments_count": len(segment_paths)
+            "shot_list": shot_list,
+            "message": "Shot updated successfully"
         }
         
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error starting video assembly: {str(e)}")
+        logger.error(f"Error updating shot: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
