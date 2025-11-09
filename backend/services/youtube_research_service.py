@@ -16,7 +16,8 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 from vectra_py.local_index import LocalIndex
 from pathlib import Path
 from google.cloud import aiplatform
-from vertexai.language_models import TextEmbeddingModel
+from google.cloud.aiplatform_v1.types import content as gca_content
+import google.auth
 
 logger = logging.getLogger(__name__)
 
