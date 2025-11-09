@@ -241,9 +241,8 @@ Be specific and actionable. Focus on patterns that can be replicated.
             # Generate embedding
             embedding = await self.generate_embedding(searchable_text)
             
-            # Store in Vectra
-            await self.index.insert_item({
-                'id': analysis['video_id'],
+            # Store in Vectra (sync operation)
+            self.index.insert_item({
                 'vector': embedding,
                 'metadata': {
                     'video_id': analysis['video_id'],
@@ -251,8 +250,8 @@ Be specific and actionable. Focus on patterns that can be replicated.
                     'format_name': analysis.get('format_name', ''),
                     'format_description': analysis.get('format_description', ''),
                     'content_type': analysis.get('content_type', ''),
-                    'platform_fit': analysis.get('platform_fit', []),
-                    'viral_score': analysis.get('success_metrics', {}).get('viral_score', 0),
+                    'platform_fit': json.dumps(analysis.get('platform_fit', [])),
+                    'viral_score': str(analysis.get('success_metrics', {}).get('viral_score', 0)),
                     'analyzed_at': analysis['analyzed_at']
                 }
             })
