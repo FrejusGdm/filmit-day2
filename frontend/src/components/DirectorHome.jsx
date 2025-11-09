@@ -348,7 +348,7 @@ export const DirectorHome = () => {
                 <Card 
                   key={i}
                   className={`border-2 transition-all duration-300 cursor-pointer hover:shadow-lg hover:scale-105 ${sample.color}`}
-                  onClick={() => handleSamplePromptClick(sample.text)}
+                  onClick={() => handleSamplePromptClick(sample)}
                 >
                   <CardContent className="pt-4 pb-4">
                     <div className="flex items-start gap-3">
@@ -362,6 +362,11 @@ export const DirectorHome = () => {
                         <p className="text-xs opacity-70">
                           {sample.details}
                         </p>
+                        <div className="mt-2 pt-2 border-t border-current/10">
+                          <p className="text-xs opacity-60 font-mono">
+                            ✨ Auto-fills research seeds
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
