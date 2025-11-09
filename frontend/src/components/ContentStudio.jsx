@@ -679,6 +679,7 @@ export const ContentStudio = () => {
                 <FolderOpen className="w-4 h-4" />
                 All Projects
               </Button>
+              <UserMenu />
             </div>
           </div>
         </div>
