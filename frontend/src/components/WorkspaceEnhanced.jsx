@@ -507,10 +507,17 @@ export const WorkspaceEnhanced = () => {
               <span className="text-5xl font-logo font-bold text-foreground">Trendle</span>
             </button>
             <div className="flex items-center gap-4">
-              <Badge className="hidden sm:flex bg-accent/20 text-foreground border-accent/30 hover:bg-accent/30 font-sans">
-                <Sparkles className="w-3 h-3 mr-1" />
-                AI Workspace
-              </Badge>
+              {directorMode ? (
+                <Badge className="hidden sm:flex bg-primary/20 text-primary border-primary/30 hover:bg-primary/30 font-sans animate-pulse">
+                  <Film className="w-3 h-3 mr-1" />
+                  Director Mode
+                </Badge>
+              ) : (
+                <Badge className="hidden sm:flex bg-accent/20 text-foreground border-accent/30 hover:bg-accent/30 font-sans">
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  AI Workspace
+                </Badge>
+              )}
               <Avatar className="w-9 h-9 border-2 border-primary/20">
                 <AvatarFallback className="bg-gradient-primary text-primary-foreground">
                   <User className="w-5 h-5" />
