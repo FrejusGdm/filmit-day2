@@ -1,6 +1,6 @@
 """
-LangGraph Director Workflow - Orchestrates video creation from concept to final export.
-Manages multiple specialized agents for format matching, script planning, and video editing.
+LangGraph Director Workflow - Conversational AI Director with intelligent task delegation.
+Handles free-flowing conversations and routes tasks to specialized agents.
 """
 
 from typing import TypedDict, Annotated, Sequence, List, Dict, Any, Optional
@@ -24,6 +24,8 @@ from video_tools import (
     get_video_metadata,
     optimize_for_platform
 )
+from feedback_agent import FeedbackAgent, get_overall_project_feedback
+from shot_list_manager import ShotListManager, suggest_shot_improvements
 
 
 # Define the state that will be passed through the graph
