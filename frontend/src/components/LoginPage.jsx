@@ -21,11 +21,16 @@ export const LoginPage = () => {
   });
 
   const handleSocialLogin = (provider) => {
-    setIsLoading(true);
-    toast.info(`Social login with ${provider}`, {
-      description: 'OAuth integration coming soon. Please use email/password for now.'
-    });
-    setIsLoading(false);
+    const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
+    
+    if (provider === 'Google') {
+      // Redirect to backend OAuth endpoint
+      window.location.href = `${BACKEND_URL}/api/auth/oauth/google`;
+    } else {
+      toast.info(`${provider} login`, {
+        description: 'Currently only Google OAuth is supported. Other providers coming soon!'
+      });
+    }
   };
 
   const handleEmailLogin = async (e) => {
