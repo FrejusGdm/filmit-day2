@@ -151,6 +151,7 @@ export const LoginPage = () => {
               <CardContent className="space-y-6">
                 {/* Social Login Icons */}
                 <div className="flex justify-center gap-4">
+                  {/* Google - Active */}
                   <button
                     onClick={() => handleSocialLogin('Google')}
                     disabled={isLoading}
@@ -165,47 +166,44 @@ export const LoginPage = () => {
                     </svg>
                   </button>
                   
+                  {/* YouTube - Coming Soon */}
                   <button
-                    onClick={() => handleSocialLogin('YouTube')}
-                    disabled={isLoading}
-                    className="group w-14 h-14 rounded-xl border-2 border-border hover:border-[#FF0000]/50 bg-card flex items-center justify-center transition-all duration-300 hover:shadow-md hover:scale-110 disabled:opacity-50"
-                    title="Connect your YouTube channel"
+                    disabled={true}
+                    className="relative w-14 h-14 rounded-xl border-2 border-border bg-card flex items-center justify-center opacity-40 cursor-not-allowed"
+                    title="YouTube - Coming Soon"
                   >
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#FF0000">
+                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#999">
                       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                   </button>
                   
+                  {/* TikTok - Coming Soon */}
                   <button
-                    onClick={() => handleSocialLogin('TikTok')}
-                    disabled={isLoading}
-                    className="group w-14 h-14 rounded-xl border-2 border-border hover:border-foreground/50 bg-card flex items-center justify-center transition-all duration-300 hover:shadow-md hover:scale-110 disabled:opacity-50"
-                    title="Link your TikTok account"
+                    disabled={true}
+                    className="relative w-14 h-14 rounded-xl border-2 border-border bg-card flex items-center justify-center opacity-40 cursor-not-allowed"
+                    title="TikTok - Coming Soon"
                   >
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#999">
                       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
                     </svg>
                   </button>
                   
+                  {/* Instagram - Coming Soon */}
                   <button
-                    onClick={() => handleSocialLogin('Instagram')}
-                    disabled={isLoading}
-                    className="group w-14 h-14 rounded-xl border-2 border-border hover:border-[#BC3081]/50 bg-card flex items-center justify-center transition-all duration-300 hover:shadow-md hover:scale-110 disabled:opacity-50"
-                    title="Connect your Instagram"
+                    disabled={true}
+                    className="relative w-14 h-14 rounded-xl border-2 border-border bg-card flex items-center justify-center opacity-40 cursor-not-allowed"
+                    title="Instagram - Coming Soon"
                   >
-                    <svg className="w-6 h-6" viewBox="0 0 24 24">
-                      <defs>
-                        <linearGradient id="instagram-gradient-icon" x1="0%" y1="100%" x2="100%" y2="0%">
-                          <stop offset="0%" style={{ stopColor: '#FED576' }} />
-                          <stop offset="25%" style={{ stopColor: '#F47133' }} />
-                          <stop offset="50%" style={{ stopColor: '#BC3081' }} />
-                          <stop offset="100%" style={{ stopColor: '#4C63D2' }} />
-                        </linearGradient>
-                      </defs>
-                      <path fill="url(#instagram-gradient-icon)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#999">
+                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
                     </svg>
                   </button>
                 </div>
+                
+                {/* Coming Soon Text */}
+                <p className="text-center text-xs text-muted-foreground">
+                  More platforms coming soon
+                </p>
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
