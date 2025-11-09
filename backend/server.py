@@ -117,6 +117,7 @@ api_router.include_router(videos.router, prefix="/videos", tags=["Videos"])
 api_router.include_router(suggestions.router, prefix="/suggestions", tags=["Suggestions"])
 api_router.include_router(chat.router, prefix="/chat", tags=["Chat"])
 api_router.include_router(trends.router, prefix="/trends", tags=["Trends"])
+api_router.include_router(director.router, prefix="/director", tags=["Director"])
 
 # Include the main API router in the app
 app.include_router(api_router)
