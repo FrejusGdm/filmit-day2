@@ -108,7 +108,8 @@ QUICK WINS:
         
         llm = LlmChat(
             api_key=self.api_key,
-            session_id=f"compare_{segment_name}"
+            session_id=f"compare_{segment_name}",
+            system_message="You are a video comparison expert."
         ).with_model("anthropic", "claude-3-7-sonnet-20250219")
         
         comparison_request = f"""Compare this shot to viral references:
