@@ -438,7 +438,7 @@ async def optimize_for_platform(
         specs = platform_specs.get(platform.lower(), platform_specs["youtube"])
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', f"scale={specs['size']}:force_original_aspect_ratio=decrease,pad={specs['size'].replace(':', 'x')}:(ow-iw)/2:(oh-ih)/2",
             '-b:v', specs['bitrate'],
