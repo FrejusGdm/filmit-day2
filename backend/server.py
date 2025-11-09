@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
 # Import routers
-from routers import videos, suggestions, chat, trends, director
+from routers import videos, suggestions, chat, trends, director, research
 from services.tiktok_service import tiktok_service
 
 ROOT_DIR = Path(__file__).parent
@@ -127,6 +127,7 @@ api_router.include_router(suggestions.router, prefix="/suggestions", tags=["Sugg
 api_router.include_router(chat.router, prefix="/chat", tags=["Chat"])
 api_router.include_router(trends.router, prefix="/trends", tags=["Trends"])
 api_router.include_router(director.router, prefix="/director", tags=["Director"])
+api_router.include_router(research.router, prefix="/research", tags=["Research"])
 
 # Include the main API router in the app
 app.include_router(api_router)

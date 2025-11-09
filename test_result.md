@@ -240,6 +240,21 @@ backend:
         agent: "testing"
         comment: "Director AI workflow fully operational. All endpoints tested successfully: POST /api/director/project creates projects with viral format matching (correctly matched 'YC Demo Day Classic' for B2B YouTube), POST /api/director/message processes user messages and returns guidance, GET /api/director/project/{id} retrieves project data, POST /api/director/seed-formats seeds viral formats database. Health check updated to include director_service status. Response times good (under 1 second for most operations)."
 
+  - task: "Shot Management APIs"
+    implemented: true
+    working: true
+    file: "/app/backend/routers/director.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Implemented 4 new shot management endpoints: PUT /api/director/shot/update (edit shot fields), POST /api/director/shot/add (add new shot), DELETE /api/director/shot/delete (remove shot), PUT /api/director/shot/reorder (reorder shot list). All endpoints update MongoDB and return updated shot_list. All shots now set to optional (required: false). Needs backend testing."
+      - working: true
+        agent: "testing"
+        comment: "All 4 shot management endpoints tested successfully: 1) UPDATE shot - Successfully updated first shot's script and duration, 2) ADD shot - Added new testimonial shot with correct parameters (segment_name='testimonial', script='Customer review', visual_guide='Interview style', duration=20, required=false), 3) REORDER shots - Successfully swapped first and last shots in shot list, 4) DELETE shot - Successfully removed middle shot from list. All operations correctly update MongoDB and return updated shot_list with {success: true}. Shot list persistence verified in database."
+
 frontend:
   - task: "Workspace - Video Upload Integration"
     implemented: true
@@ -421,6 +436,21 @@ frontend:
         agent: "testing"
         comment: "Toast notification system using Sonner library is fully functional. Toaster component is properly configured with position='top-right' and richColors enabled. All toast notifications appear correctly with appropriate styling and timing. Success toasts (green) and error toasts (red) display with correct colors and icons."
 
+  - task: "Director Shot List Management UI"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/ContentStudio.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Enhanced shot list with comprehensive flexibility. Added drag-and-drop reordering using @dnd-kit library. Each shot card now has inline editing (edit/save/cancel buttons), delete button with confirmation dialog, and drag handle. Added 'Add Shot' button at top that shows form for new shots. Removed 'Required' badge display as all shots are now optional. API utilities updated with updateShot, addShot, deleteShot, reorderShots functions. Needs frontend testing."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive testing completed successfully. All CRUD operations working: ✅ CREATE - Add Shot form works perfectly with all fields (segment_name, script, visual_guide, duration), ✅ READ - Shot list displays correctly with proper styling, icons, and progress badge (0/6), ✅ UPDATE - Inline editing works with save/cancel functionality, script and duration changes persist, ✅ DELETE - Confirmation dialog works, shots can be deleted successfully. ✅ DRAG & DROP - Reordering functional using @dnd-kit, shots visually reorder when dragged. ✅ UPLOAD - Upload Footage buttons clickable and trigger file picker. ✅ FEEDBACK - Get Feedback buttons send messages to chat interface. ✅ VISUAL - All icons render properly (GripVertical, Edit2, Trash2, Save, X), proper styling with green backgrounds for uploaded shots, duration badges display correctly. Minor: Some empty error elements detected but no functional issues. All major functionality working as expected."
+
 metadata:
   created_by: "main_agent"
   version: "3.0"
@@ -429,7 +459,11 @@ metadata:
   last_tested: "2025-11-09"
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Workspace - Video Upload Integration"
+    - "Workspace - AI Analysis Integration"
+    - "Workspace - Suggestions Display & Actions"
+    - "Workspace - Chat Interface"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -443,3 +477,9 @@ agent_communication:
     message: "Comprehensive backend testing completed. Fixed critical issues: 1) GPT-5 timeout issues resolved by switching to GPT-4 (GPT-5 has widespread timeout problems in 2025), 2) Fixed missing suggestion IDs in video analysis endpoint. All core APIs now working: video upload (chunked), AI analysis with GPT-4, suggestions management, and chat interface. MongoDB integration verified. Backend is production-ready."
   - agent: "testing"
     message: "Director AI workflow integration testing completed successfully. All 4 Director endpoints working perfectly: 1) Project creation with viral format matching (correctly identifies 'YC Demo Day Classic' for B2B YouTube content), 2) Message processing with contextual guidance, 3) Project data persistence and retrieval, 4) Viral formats database seeding. Health endpoint updated to include director_service status. All tests passed with good response times. Director workflow is production-ready."
+  - agent: "main"
+    message: "Enhanced Director shot list with comprehensive flexibility. Added 4 new backend API endpoints: PUT /shot/update (edit shots), POST /shot/add (add new shots), DELETE /shot/delete (remove shots), PUT /shot/reorder (drag-and-drop reordering). Frontend now has @dnd-kit for drag-and-drop, inline editing with save/cancel, delete with confirmation, and 'Add Shot' button. All shots are now optional (no required field). Ready for testing."
+  - agent: "testing"
+    message: "Director shot management APIs testing completed successfully. All 4 endpoints working perfectly: UPDATE (edit shot fields), ADD (add new shots), DELETE (remove shots), and REORDER (reorder shot list). Comprehensive testing performed: created test project with user_goal='Create a product demo video', updated first shot's script and duration, added testimonial shot with all required parameters, reordered shots by swapping first and last positions, deleted middle shot. All operations return {success: true, shot_list: [...]} and correctly persist changes to MongoDB. All shots properly marked as optional (required: false). Shot management backend is production-ready."
+  - agent: "testing"
+    message: "Director Shot List Management UI testing completed successfully. Comprehensive end-to-end testing performed covering all requested functionality: ✅ Project creation and navigation flow working, ✅ All CRUD operations functional (Create/Read/Update/Delete shots), ✅ Drag-and-drop reordering using @dnd-kit working perfectly, ✅ Add Shot form with all fields (segment_name, script, visual_guide, duration) working, ✅ Inline editing with save/cancel functionality working, ✅ Delete confirmation dialog working, ✅ Upload Footage buttons clickable, ✅ Get Feedback buttons send messages to chat, ✅ Visual styling correct with proper icons (GripVertical, Edit2, Trash2), progress badges, and green backgrounds for uploaded shots. All major features working as expected. Ready for production use."

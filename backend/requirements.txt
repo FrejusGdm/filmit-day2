@@ -142,3 +142,6 @@ ormsgpack
 requests-toolbelt
 zstandard
 jsonpointer
+youtube-transcript-api==1.2.3
+yt-dlp==2025.10.22
+vectra-py==0.0.5
