@@ -62,7 +62,7 @@ async def research_video(request: ResearchVideoRequest):
         service = get_youtube_research_service()
         
         # Initialize index if not already done
-        await service.initialize_index()
+        service.initialize_index()
         
         # Research the video
         analysis = await service.research_video(request.video_url)
