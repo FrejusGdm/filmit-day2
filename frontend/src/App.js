@@ -44,10 +44,11 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/auth/callback" element={<OAuthCallback />} />
             <Route path="/workspace" element={<ProtectedRoute><WorkspaceEnhanced /></ProtectedRoute>} />
             <Route path="/director" element={<ProtectedRoute><DirectorHome /></ProtectedRoute>} />
             <Route path="/director/studio/:projectId" element={<ProtectedRoute><ContentStudio /></ProtectedRoute>} />
-            <Route path="/director/projects" element={<ProtectedRoute><DirectorProjects /></ProtectedRoute>} />
+            <Route path="/director/projects" element={<ProtectedRoute><DirectorProjects />}/>
           </Routes>
         </AuthProvider>
       </BrowserRouter>
