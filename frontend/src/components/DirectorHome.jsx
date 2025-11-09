@@ -280,7 +280,7 @@ export const DirectorHome = () => {
                     <div className="space-y-3 animate-slide-up">
                       <div className="space-y-2">
                         <label className="text-xs font-semibold text-foreground block">
-                          Hashtags to analyze
+                          Hashtags
                         </label>
                         <input
                           type="text"
@@ -290,14 +290,11 @@ export const DirectorHome = () => {
                           className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                           disabled={isCreating}
                         />
-                        <p className="text-xs text-muted-foreground">
-                          We'll analyze viral content using these hashtags
-                        </p>
                       </div>
 
                       <div className="space-y-2">
                         <label className="text-xs font-semibold text-foreground block">
-                          Reference creators/videos
+                          Creators
                         </label>
                         <input
                           type="text"
@@ -307,21 +304,6 @@ export const DirectorHome = () => {
                           className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                           disabled={isCreating}
                         />
-                        <p className="text-xs text-muted-foreground">
-                          Specific creators or videos to study their format
-                        </p>
-                      </div>
-
-                      <div className="bg-accent/10 rounded-lg p-3 border border-accent/20">
-                        <p className="text-xs text-muted-foreground mb-2">
-                          💡 <strong>How it works:</strong>
-                        </p>
-                        <ul className="text-xs text-muted-foreground space-y-1 ml-4 list-disc">
-                          <li>We analyze viral content from your hashtags & references</li>
-                          <li>Extract what makes them successful (hooks, pacing, format)</li>
-                          <li>Apply those patterns to your video script & shot list</li>
-                          <li>Leave blank to use smart defaults based on your prompt</li>
-                        </ul>
                       </div>
                     </div>
                   )}
