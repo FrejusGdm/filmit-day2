@@ -244,9 +244,23 @@ export const ContentStudio = () => {
                                 <h4 className="font-semibold text-sm text-foreground capitalize">
                                   {shot.segment_name.replace('_', ' ')}
                                 </h4>
-                                <Badge variant="outline" className="text-xs mt-1">
-                                  {shot.duration}s
-                                </Badge>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs">
+                                    {shot.duration}s
+                                  </Badge>
+                                  {shot.uploaded && (
+                                    <button
+                                      onClick={() => {
+                                        const msg = `Can you give me feedback on the ${shot.segment_name.replace('_', ' ')} shot?`;
+                                        setInputValue(msg);
+                                        handleSendMessage();
+                                      }}
+                                      className="text-xs text-primary hover:underline font-semibold"
+                                    >
+                                      Get Feedback
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             </div>
                             {shot.required && !shot.uploaded && (
