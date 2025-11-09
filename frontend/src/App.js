@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
 import { LoginPage } from "./components/LoginPage";
 import { SignUpPage } from "./components/SignUpPage";
+import { OAuthCallback } from "./components/OAuthCallback";
 import { LandingPage } from "./components/LandingPage";
 import { WorkspaceEnhanced } from "./components/WorkspaceEnhanced";
 import { DirectorHome } from "./components/DirectorHome";
