@@ -13,7 +13,7 @@ async def test_research():
     )
     
     # Initialize index
-    await service.initialize_index()
+    service.initialize_index()
     print("✅ Vectra index initialized\n")
     
     # Research the Cluely demo video
