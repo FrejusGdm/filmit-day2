@@ -230,13 +230,13 @@ export const addShot = async (projectId, shotData) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       project_id: projectId,
-      options: options
+      shot: shotData
     })
   });
   
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.detail || 'Failed to start assembly');
+    throw new Error(error.detail || 'Failed to add shot');
   }
   
   return response.json();
