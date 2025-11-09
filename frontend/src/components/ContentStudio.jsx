@@ -250,10 +250,32 @@ export const ContentStudio = () => {
                                   </Badge>
                                   {shot.uploaded && (
                                     <button
-                                      onClick={() => {
+                                      onClick={async () => {
                                         const msg = `Can you give me feedback on the ${shot.segment_name.replace('_', ' ')} shot?`;
                                         setInputValue(msg);
-                                        handleSendMessage();
+                                        // Send message automatically
+                                        setIsProcessing(true);
+                                        const userMessage = {
+                                          role: 'user',
+                                          content: msg,
+                                          timestamp: new Date()
+                                        };
+                                        setMessages(prev => [...prev, userMessage]);
+                                        setInputValue('');
+                                        try {
+                                          const result = await sendDirectorMessage(projectId, msg);
+                                          const aiMessage = {
+                                            role: 'assistant',
+                                            content: result.message,
+                                            timestamp: new Date()
+                                          };
+                                          setMessages(prev => [...prev, aiMessage]);
+                                          if (result.shot_list) setShotList(result.shot_list);
+                                        } catch (error) {
+                                          console.error('Error:', error);
+                                        } finally {
+                                          setIsProcessing(false);
+                                        }
                                       }}
                                       className="text-xs text-primary hover:underline font-semibold"
                                     >
