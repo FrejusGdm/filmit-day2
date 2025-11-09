@@ -141,3 +141,4 @@ zipp==3.23.0
 ormsgpack
 requests-toolbelt
 zstandard
+jsonpointer
