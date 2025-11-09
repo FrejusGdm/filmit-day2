@@ -100,7 +100,7 @@ async def ffmpeg_cut_video(
         input_path = Path(input_file)
         output_path = PROCESSED_DIR / output_file
         
-        command = ['ffmpeg', '-y', '-i', str(input_path), '-ss', start_time]
+        command = [FFMPEG_BIN, '-y', '-i', str(input_path), '-ss', start_time]
         
         if end_time:
             command.extend(['-to', end_time])
