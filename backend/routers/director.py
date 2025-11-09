@@ -467,13 +467,6 @@ async def download_assembled_video(assembly_id: str):
         raise
     except Exception as e:
         logger.error(f"Error downloading video: {str(e)}")
-            "message": "Shot updated successfully",
-            "shot_list": shot_list
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error updating shot: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
