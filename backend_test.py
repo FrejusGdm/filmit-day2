@@ -39,7 +39,11 @@ class TrendleAPITester:
             "director_seed_formats": False,
             "director_project_creation": False,
             "director_message": False,
-            "director_project_retrieval": False
+            "director_project_retrieval": False,
+            "director_shot_update": False,
+            "director_shot_add": False,
+            "director_shot_reorder": False,
+            "director_shot_delete": False
         }
         self.errors = []
     
