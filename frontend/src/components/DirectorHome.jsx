@@ -272,9 +272,8 @@ export const DirectorHome = () => {
                   >
                     <Sparkles className="w-4 h-4" />
                     <span className="font-semibold">
-                      {showAdvanced ? '▼' : '▶'} Optional: Add Research Seeds
+                      {showAdvanced ? '▼' : '▶'} Add Inspiration
                     </span>
-                    <span className="text-xs opacity-70">(auto-filled for sample prompts)</span>
                   </button>
 
                   {showAdvanced && (
