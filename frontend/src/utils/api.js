@@ -142,3 +142,57 @@ export const listVideos = async () => {
   });
   return response.json();
 };
+
+// ===== DIRECTOR AI WORKFLOW API =====
+
+// Create new Director project
+export const createDirectorProject = async (userGoal, productType = 'general', targetPlatform = 'YouTube') => {
+  const response = await fetch(`${API_BASE_URL}/api/director/project`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      user_goal: userGoal,
+      product_type: productType,
+      target_platform: targetPlatform
+    })
+  });
+  return response.json();
+};
+
+// Send message to Director
+export const sendDirectorMessage = async (projectId, message) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      project_id: projectId,
+      message: message
+    })
+  });
+  return response.json();
+};
+
+// Upload video segment for Director project
+export const uploadDirectorSegment = async (projectId, segmentName, file, onProgress) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const response = await fetch(
+    `${API_BASE_URL}/api/director/upload-segment?project_id=${projectId}&segment_name=${encodeURIComponent(segmentName)}`,
+    {
+      method: 'POST',
+      body: formData
+    }
+  );
+  
+  return response.json();
+};
+
+// Get Director project details
+export const getDirectorProject = async (projectId) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/project/${projectId}`, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  return response.json();
+};
