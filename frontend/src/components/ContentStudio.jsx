@@ -43,12 +43,6 @@ import {
 } from "./ui/select";
 import { Progress } from "./ui/progress";
 import {
-  updateShot,
-  addShot,
-  deleteShot,
-  reorderShots
-} from '../utils/api';
-import {
   DndContext,
   closestCenter,
   KeyboardSensor,
