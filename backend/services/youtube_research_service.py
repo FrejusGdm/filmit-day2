@@ -106,7 +106,7 @@ class YouTubeResearchService:
     def get_video_transcript(self, video_id: str) -> Optional[str]:
         """Fetch video transcript if available"""
         try:
-            transcript_list = YouTubeTranscriptApi().get_transcript(video_id)
+            transcript_list = YouTubeTranscriptApi().fetch(video_id)
             transcript = ' '.join([item['text'] for item in transcript_list])
             return transcript
         except (TranscriptsDisabled, NoTranscriptFound) as e:
