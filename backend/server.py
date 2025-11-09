@@ -37,6 +37,14 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Trendle backend server...")
     logger.info("Initializing TikTok trends service...")
     await tiktok_service.initialize()
+    
+    # Seed viral formats for Director
+    logger.info("Seeding viral video formats...")
+    import sys
+    sys.path.append(str(Path(__file__).parent / "agents"))
+    from viral_formats import seed_viral_formats
+    await seed_viral_formats(db)
+    
     logger.info("Services initialized successfully")
     
     yield
