@@ -234,7 +234,7 @@ export const ContentStudio = () => {
               <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="pt-4 pb-4">
                   <h3 className="text-sm font-semibold text-muted-foreground mb-2">Project Goal</h3>
-                  <p className="text-sm text-foreground">{project.user_goal}</p>
+                  <p className="text-sm text-foreground">{extractCleanUserGoal(project.user_goal)}</p>
                 </CardContent>
               </Card>
             )}
