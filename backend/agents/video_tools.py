@@ -218,7 +218,7 @@ async def ffmpeg_add_transition(
         
         # For fade transition (xfade filter)
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', video1,
             '-i', video2,
             '-filter_complex',
