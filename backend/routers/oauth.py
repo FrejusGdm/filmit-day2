@@ -61,19 +61,60 @@ async def google_callback(code: str = None, state: str = None, error: str = None
                 detail="Authorization code not provided"
             )
         
-        # Exchange code for token and get user info
-        token = await oauth.google.authorize_access_token(code=code)
-        user_info = token.get('userinfo')
+        # Exchange code for access token
+        client_id = os.getenv('GOOGLE_CLIENT_ID')
+        client_secret = os.getenv('GOOGLE_CLIENT_SECRET')
+        redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
         
-        if not user_info:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Failed to get user information from Google"
+        token_data = {
+            'client_id': client_id,
+            'client_secret': client_secret,
+            'code': code,
+            'grant_type': 'authorization_code',
+            'redirect_uri': redirect_uri,
+        }
+        
+        async with httpx.AsyncClient() as client:
+            # Get access token
+            token_response = await client.post(
+                'https://oauth2.googleapis.com/token',
+                data=token_data
             )
+            
+            if token_response.status_code != 200:
+                logger.error(f"Token exchange failed: {token_response.text}")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Failed to exchange code for token"
+                )
+            
+            token_json = token_response.json()
+            access_token = token_json.get('access_token')
+            
+            if not access_token:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="No access token received"
+                )
+            
+            # Get user info
+            user_response = await client.get(
+                'https://www.googleapis.com/oauth2/v2/userinfo',
+                headers={'Authorization': f'Bearer {access_token}'}
+            )
+            
+            if user_response.status_code != 200:
+                logger.error(f"User info request failed: {user_response.text}")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Failed to get user information from Google"
+                )
+            
+            user_info = user_response.json()
         
         email = user_info.get('email')
         name = user_info.get('name', '')
-        google_id = user_info.get('sub')
+        google_id = user_info.get('id')
         
         if not email:
             raise HTTPException(
