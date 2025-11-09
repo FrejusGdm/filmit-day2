@@ -408,6 +408,47 @@ export const ContentStudio = () => {
 
           {/* Input Area */}
           <div className="border-t border-border/50 bg-background/80 backdrop-blur-sm p-6">
+            {/* Quick Actions */}
+            {shotList.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setInputValue("What's my project status?");
+                    textareaRef.current?.focus();
+                  }}
+                  className="text-xs"
+                >
+                  📊 Project Status
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setInputValue("What should I record next?");
+                    textareaRef.current?.focus();
+                  }}
+                  className="text-xs"
+                >
+                  🎥 What's Next?
+                </Button>
+                {shotList.some(s => s.uploaded) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setInputValue("Can you review all my uploaded shots?");
+                      textareaRef.current?.focus();
+                    }}
+                    className="text-xs"
+                  >
+                    ✨ Review Uploads
+                  </Button>
+                )}
+              </div>
+            )}
+            
             <Card className="border-border/50 shadow-xl bg-card/95 backdrop-blur-sm">
               <CardContent className="pt-4 pb-4">
                 <div className="flex gap-2">
