@@ -73,7 +73,7 @@ export const DirectorHome = () => {
     }
   ];
 
-  const handleCreateProject = async (promptText) => {
+  const handleCreateProject = async (promptText, seedType = null) => {
     if (!promptText.trim()) {
       toast.error('Please describe what you want to create');
       return;
@@ -100,7 +100,36 @@ export const DirectorHome = () => {
         productType = 'consumer';
       }
 
-      const result = await createDirectorProject(promptText, productType, platform);
+      // Build enhanced prompt with research seeds
+      let enhancedPrompt = promptText;
+      
+      // Get default seeds for this type if user hasn't provided custom ones
+      const seeds = seedType ? defaultSeeds[seedType] : null;
+      const userHashtags = hashtags.trim();
+      const userReferences = references.trim();
+      
+      // Append research context (behind the scenes)
+      if (seeds || userHashtags || userReferences) {
+        enhancedPrompt += '\n\n[Research Context for AI Director]:';
+        
+        if (userHashtags) {
+          enhancedPrompt += `\nHashtags to analyze: ${userHashtags}`;
+        } else if (seeds?.hashtags) {
+          enhancedPrompt += `\nHashtags to analyze: ${seeds.hashtags}`;
+        }
+        
+        if (userReferences) {
+          enhancedPrompt += `\nReference creators/videos: ${userReferences}`;
+        } else if (seeds?.references) {
+          enhancedPrompt += `\nReference creators/videos: ${seeds.references}`;
+        }
+        
+        if (seeds?.keywords && !userHashtags && !userReferences) {
+          enhancedPrompt += `\nSearch keywords: ${seeds.keywords}`;
+        }
+      }
+
+      const result = await createDirectorProject(enhancedPrompt, productType, platform);
       
       // Save project to localStorage
       const projects = JSON.parse(localStorage.getItem('director_projects') || '[]');
