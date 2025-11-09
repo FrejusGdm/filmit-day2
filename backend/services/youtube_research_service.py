@@ -225,12 +225,18 @@ Be specific and actionable. Focus on patterns that can be replicated.
             if len(text) > max_chars:
                 text = text[:max_chars]
             
+            # Load credentials explicitly
+            from google.oauth2 import service_account
+            credentials_path = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS')
+            credentials = service_account.Credentials.from_service_account_file(credentials_path)
+            
             # Use the newer prediction API
             endpoint = f"projects/{self.project_id}/locations/{self.location}/publishers/google/models/textembedding-gecko@003"
             
-            # Create prediction client
+            # Create prediction client with explicit credentials
             from google.cloud import aiplatform_v1
             client = aiplatform_v1.PredictionServiceClient(
+                credentials=credentials,
                 client_options={"api_endpoint": f"{self.location}-aiplatform.googleapis.com"}
             )
             
