@@ -49,6 +49,15 @@ const markdownToPlainText = (text) => {
     .trim();
 };
 
+// Function to extract clean user goal without research context
+const extractCleanUserGoal = (userGoal) => {
+  if (!userGoal) return '';
+  
+  // Split by research context marker and return only the first part
+  const parts = userGoal.split(/\[Research Context for AI Director\]:/i);
+  return parts[0].trim();
+};
+
 export const ContentStudio = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();
