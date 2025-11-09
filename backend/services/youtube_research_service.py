@@ -13,9 +13,9 @@ from googleapiclient.discovery import build
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-from emergentintegrations.llm.embeddings import LlmEmbeddings
 from vectra_py import LocalIndex
 from pathlib import Path
+import openai
 
 logger = logging.getLogger(__name__)
 
