@@ -256,7 +256,8 @@ async def suggest_shot_improvements(
     
     llm = LlmChat(
         api_key=api_key,
-        session_id="shot_improvement"
+        session_id="shot_improvement",
+        system_message="You are a shot improvement expert."
     ).with_model("anthropic", "claude-3-7-sonnet-20250219")
     
     request = f"""The user has concerns about this shot:
