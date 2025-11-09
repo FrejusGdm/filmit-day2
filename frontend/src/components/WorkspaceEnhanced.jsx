@@ -75,7 +75,7 @@ export const WorkspaceEnhanced = () => {
         // Add welcome message if no history
         setMessages([{
           role: 'assistant',
-          content: '🎬 Hey! I\'m your personal director. Tell me what you want to create, upload your footage, and I\'ll guide you on what to film, where to cut (pauses, filler words), and which trending audio to use.',
+          content: '🎬 Hey! I\'m your AI Director powered by LangGraph!\n\n**Two modes available:**\n\n🎥 **Director Mode** - I\'ll guide you step-by-step to create viral videos:\n  • Match you with proven viral formats (YC Demo, Cluely Launch, etc.)\n  • Create custom shot lists and scripts\n  • Guide you through recording each segment\n  • Edit and optimize your final video\n\nJust say "Start Director Mode" to begin!\n\n📹 **Quick Analysis** - Upload existing footage for instant AI analysis and suggestions.\n\nWhat would you like to do?',
           timestamp: new Date()
         }]);
       }
