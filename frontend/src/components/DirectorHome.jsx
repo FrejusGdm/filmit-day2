@@ -9,8 +9,11 @@ import {
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { createDirectorProject } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
+import { UserMenu } from './UserMenu';
 
 export const DirectorHome = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState('');
   const [isCreating, setIsCreating] = useState(false);
