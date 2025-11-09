@@ -18,6 +18,10 @@ PROCESSED_DIR = Path("/app/backend/processed")
 UPLOAD_DIR.mkdir(exist_ok=True)
 PROCESSED_DIR.mkdir(exist_ok=True)
 
+# ffmpeg binary paths
+FFMPEG_BIN = "/usr/bin/ffmpeg"
+FFPROBE_BIN = "/usr/bin/ffprobe"
+
 
 async def ffmpeg_merge_videos(
     input_files: List[str],
@@ -46,7 +50,7 @@ async def ffmpeg_merge_videos(
         
         # Use ffmpeg concat demuxer for fast concatenation
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-f', 'concat',
             '-safe', '0',
             '-i', str(concat_list_path),
@@ -96,7 +100,7 @@ async def ffmpeg_cut_video(
         input_path = Path(input_file)
         output_path = PROCESSED_DIR / output_file
         
-        command = ['ffmpeg', '-y', '-i', str(input_path), '-ss', start_time]
+        command = [FFMPEG_BIN, '-y', '-i', str(input_path), '-ss', start_time]
         
         if end_time:
             command.extend(['-to', end_time])
@@ -167,7 +171,7 @@ async def ffmpeg_add_subtitles(
         )
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', drawtext,
             '-codec:a', 'copy',
@@ -214,7 +218,7 @@ async def ffmpeg_add_transition(
         
         # For fade transition (xfade filter)
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', video1,
             '-i', video2,
             '-filter_complex',
@@ -268,7 +272,7 @@ async def ffmpeg_resize_video(
             scale_filter = f"scale={width}:{height}"
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', scale_filter,
             '-c:a', 'copy',
@@ -318,7 +322,7 @@ async def ffmpeg_adjust_audio(
             audio_filter = f"volume={volume}"
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-af', audio_filter,
             '-c:v', 'copy',
@@ -352,7 +356,7 @@ async def get_video_metadata(input_file: str) -> Dict[str, Any]:
     """
     try:
         command = [
-            'ffprobe',
+            FFPROBE_BIN,
             '-v', 'quiet',
             '-print_format', 'json',
             '-show_format',
@@ -434,7 +438,7 @@ async def optimize_for_platform(
         specs = platform_specs.get(platform.lower(), platform_specs["youtube"])
         
         command = [
-            'ffmpeg', '-y',
+            FFMPEG_BIN, '-y',
             '-i', str(input_path),
             '-vf', f"scale={specs['size']}:force_original_aspect_ratio=decrease,pad={specs['size'].replace(':', 'x')}:(ow-iw)/2:(oh-ih)/2",
             '-b:v', specs['bitrate'],

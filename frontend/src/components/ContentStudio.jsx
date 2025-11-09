@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 import { Input } from './ui/input';
 import { 
   Sparkles, Upload, X, Send, Video, CheckCircle, XCircle, 
+  Film, Loader2, User, Clock, ChevronLeft, FolderOpen, Clapperboard,
+  Download, Settings
   Film, Loader2, User, Clock, ChevronLeft, FolderOpen, 
   Edit2, Trash2, Save, Plus, GripVertical
 } from 'lucide-react';
@@ -16,6 +18,28 @@ import {
   sendDirectorMessage,
   getDirectorProject,
   uploadDirectorSegment,
+  assembleProjectVideo,
+  getAssemblyStatus,
+  downloadAssembledVideo
+} from '../utils/api';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
+import { Label } from "./ui/label";
+import { Switch } from "./ui/switch";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Progress } from "./ui/progress";
   updateShot,
   addShot,
   deleteShot,
@@ -341,6 +365,22 @@ export const ContentStudio = () => {
     duration: 15
   });
   
+  // Assembly state
+  const [showAssemblyDialog, setShowAssemblyDialog] = useState(false);
+  const [isAssembling, setIsAssembling] = useState(false);
+  const [assemblyId, setAssemblyId] = useState(null);
+  const [assemblyProgress, setAssemblyProgress] = useState(0);
+  const [assemblyStatus, setAssemblyStatus] = useState(null);
+  const [assemblyOptions, setAssemblyOptions] = useState({
+    add_transitions: true,
+    transition_type: 'fade',
+    transition_duration: 0.8,
+    add_subtitles: true,
+    subtitle_position: 'bottom',
+    subtitle_font_size: 48,
+    optimize_platform: 'youtube'
+  });
+  
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -470,6 +510,66 @@ export const ContentStudio = () => {
     }
   };
 
+  const allSegmentsUploaded = () => {
+    return shotList.length > 0 && shotList.every(shot => shot.uploaded);
+  };
+
+  const handleStartAssembly = async () => {
+    setIsAssembling(true);
+    setAssemblyProgress(0);
+    
+    try {
+      const result = await assembleProjectVideo(projectId, assemblyOptions);
+      
+      setAssemblyId(result.assembly_id);
+      setAssemblyStatus('processing');
+      toast.success('Video assembly started!');
+      
+      // Start polling for status
+      pollAssemblyStatus(result.assembly_id);
+      
+    } catch (error) {
+      console.error('Assembly error:', error);
+      toast.error('Failed to start video assembly');
+      setIsAssembling(false);
+    }
+  };
+
+  const pollAssemblyStatus = async (id) => {
+    const checkStatus = async () => {
+      try {
+        const status = await getAssemblyStatus(id);
+        
+        setAssemblyProgress(status.progress);
+        setAssemblyStatus(status.status);
+        
+        if (status.status === 'completed') {
+          setIsAssembling(false);
+          toast.success('Video assembly complete! Ready to download.');
+        } else if (status.status === 'failed') {
+          setIsAssembling(false);
+          toast.error(`Assembly failed: ${status.error || 'Unknown error'}`);
+        } else {
+          // Continue polling
+          setTimeout(() => checkStatus(), 2000);
+        }
+      } catch (error) {
+        console.error('Status check error:', error);
+        setIsAssembling(false);
+        toast.error('Failed to check assembly status');
+      }
+    };
+    
+    checkStatus();
+  };
+
+  const handleDownloadVideo = async () => {
+    try {
+      await downloadAssembledVideo(assemblyId);
+      toast.success('Video download started!');
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error('Failed to download video');
   const handleDragEnd = async (event) => {
     const { active, over } = event;
 
@@ -631,6 +731,63 @@ export const ContentStudio = () => {
                     Add Shot
                   </Button>
                 </div>
+                
+                {/* Generate Final Video Button */}
+                {allSegmentsUploaded() && (
+                  <Card className="border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 dark:border-green-800">
+                    <CardContent className="pt-6 pb-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                            <CheckCircle className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-foreground">All Shots Complete!</h3>
+                            <p className="text-xs text-muted-foreground">Ready to assemble your final video</p>
+                          </div>
+                        </div>
+                        
+                        {!isAssembling && !assemblyId && (
+                          <Button 
+                            onClick={() => setShowAssemblyDialog(true)}
+                            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold"
+                            size="lg"
+                          >
+                            <Clapperboard className="w-5 h-5 mr-2" />
+                            Generate Final Video
+                          </Button>
+                        )}
+                        
+                        {isAssembling && (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-muted-foreground">Assembling video...</span>
+                              <span className="font-semibold text-foreground">{assemblyProgress}%</span>
+                            </div>
+                            <Progress value={assemblyProgress} className="h-2" />
+                            <p className="text-xs text-muted-foreground">
+                              {assemblyProgress < 30 && "Processing segments..."}
+                              {assemblyProgress >= 30 && assemblyProgress < 60 && "Adding transitions..."}
+                              {assemblyProgress >= 60 && assemblyProgress < 90 && "Optimizing video..."}
+                              {assemblyProgress >= 90 && "Finalizing..."}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {assemblyStatus === 'completed' && assemblyId && (
+                          <Button 
+                            onClick={handleDownloadVideo}
+                            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold"
+                            size="lg"
+                          >
+                            <Download className="w-5 h-5 mr-2" />
+                            Download Final Video
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
 
               {/* Add Shot Form */}
@@ -862,6 +1019,203 @@ export const ContentStudio = () => {
           </div>
         </div>
       </div>
+
+      {/* Assembly Configuration Dialog */}
+      <Dialog open={showAssemblyDialog} onOpenChange={setShowAssemblyDialog}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings className="w-5 h-5" />
+              Configure Video Assembly
+            </DialogTitle>
+            <DialogDescription>
+              Customize how your final video will be assembled. Add transitions, subtitles, and optimize for your target platform.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            
+            {/* Transitions */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label htmlFor="transitions" className="text-base font-semibold">Add Transitions</Label>
+                  <p className="text-sm text-muted-foreground">Smooth transitions between shots</p>
+                </div>
+                <Switch
+                  id="transitions"
+                  checked={assemblyOptions.add_transitions}
+                  onCheckedChange={(checked) => 
+                    setAssemblyOptions(prev => ({ ...prev, add_transitions: checked }))
+                  }
+                />
+              </div>
+              
+              {assemblyOptions.add_transitions && (
+                <div className="grid grid-cols-2 gap-4 pl-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="transition-type">Transition Type</Label>
+                    <Select
+                      value={assemblyOptions.transition_type}
+                      onValueChange={(value) => 
+                        setAssemblyOptions(prev => ({ ...prev, transition_type: value }))
+                      }
+                    >
+                      <SelectTrigger id="transition-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="fade">Fade</SelectItem>
+                        <SelectItem value="wipe">Wipe</SelectItem>
+                        <SelectItem value="dissolve">Dissolve</SelectItem>
+                        <SelectItem value="slidedown">Slide Down</SelectItem>
+                        <SelectItem value="slideup">Slide Up</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="transition-duration">Duration (seconds)</Label>
+                    <input
+                      id="transition-duration"
+                      type="number"
+                      min="0.1"
+                      max="2"
+                      step="0.1"
+                      value={assemblyOptions.transition_duration}
+                      onChange={(e) => 
+                        setAssemblyOptions(prev => ({ 
+                          ...prev, 
+                          transition_duration: parseFloat(e.target.value) 
+                        }))
+                      }
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t pt-4" />
+            
+            {/* Subtitles */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label htmlFor="subtitles" className="text-base font-semibold">Add Subtitles</Label>
+                  <p className="text-sm text-muted-foreground">Auto-generated from shot scripts</p>
+                </div>
+                <Switch
+                  id="subtitles"
+                  checked={assemblyOptions.add_subtitles}
+                  onCheckedChange={(checked) => 
+                    setAssemblyOptions(prev => ({ ...prev, add_subtitles: checked }))
+                  }
+                />
+              </div>
+              
+              {assemblyOptions.add_subtitles && (
+                <div className="grid grid-cols-2 gap-4 pl-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="subtitle-position">Position</Label>
+                    <Select
+                      value={assemblyOptions.subtitle_position}
+                      onValueChange={(value) => 
+                        setAssemblyOptions(prev => ({ ...prev, subtitle_position: value }))
+                      }
+                    >
+                      <SelectTrigger id="subtitle-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="top">Top</SelectItem>
+                        <SelectItem value="center">Center</SelectItem>
+                        <SelectItem value="bottom">Bottom</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="subtitle-size">Font Size</Label>
+                    <input
+                      id="subtitle-size"
+                      type="number"
+                      min="24"
+                      max="72"
+                      step="4"
+                      value={assemblyOptions.subtitle_font_size}
+                      onChange={(e) => 
+                        setAssemblyOptions(prev => ({ 
+                          ...prev, 
+                          subtitle_font_size: parseInt(e.target.value) 
+                        }))
+                      }
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t pt-4" />
+            
+            {/* Platform Optimization */}
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="platform" className="text-base font-semibold">Optimize for Platform</Label>
+                <p className="text-sm text-muted-foreground mb-3">Adjust resolution and format for best results</p>
+              </div>
+              
+              <Select
+                value={assemblyOptions.optimize_platform}
+                onValueChange={(value) => 
+                  setAssemblyOptions(prev => ({ ...prev, optimize_platform: value }))
+                }
+              >
+                <SelectTrigger id="platform">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="youtube">
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4" />
+                      YouTube (1920x1080, 16:9)
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="tiktok">
+                    <div className="flex items-center gap-2">
+                      <Film className="w-4 h-4" />
+                      TikTok (1080x1920, 9:16)
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="instagram">
+                    <div className="flex items-center gap-2">
+                      <Film className="w-4 h-4" />
+                      Instagram Reels (1080x1920, 9:16)
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAssemblyDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => {
+                setShowAssemblyDialog(false);
+                handleStartAssembly();
+              }}
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+            >
+              <Clapperboard className="w-4 h-4 mr-2" />
+              Start Assembly
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

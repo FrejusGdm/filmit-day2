@@ -197,6 +197,9 @@ export const getDirectorProject = async (projectId) => {
   return response.json();
 };
 
+// Assemble project video with ffmpeg
+export const assembleProjectVideo = async (projectId, options = {}) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/assemble`, {
 
 // Shot Management APIs
 
@@ -221,6 +224,55 @@ export const addShot = async (projectId, shotData) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       project_id: projectId,
+      options: options
+    })
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || 'Failed to start assembly');
+  }
+  
+  return response.json();
+};
+
+// Get assembly status
+export const getAssemblyStatus = async (assemblyId) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/assembly-status/${assemblyId}`, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || 'Failed to get assembly status');
+  }
+  
+  return response.json();
+};
+
+// Download assembled video
+export const downloadAssembledVideo = async (assemblyId) => {
+  const response = await fetch(`${API_BASE_URL}/api/director/download/${assemblyId}`, {
+    method: 'GET'
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || 'Failed to download video');
+  }
+  
+  // Create blob and download
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `trendle_video_${assemblyId}.mp4`;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+};
       ...shotData
     })
   });
