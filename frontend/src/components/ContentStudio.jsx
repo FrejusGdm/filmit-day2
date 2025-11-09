@@ -102,7 +102,7 @@ export const ContentStudio = () => {
       // Initialize messages
       setMessages([{
         role: 'assistant',
-        content: `🎬 Project Loaded: ${projectData.user_goal}\n\nI've created your shot list based on the best viral format for your content. Ready to start recording?`,
+        content: `🎬 Project Loaded: ${extractCleanUserGoal(projectData.user_goal)}\n\nI've created your shot list based on the best viral format for your content. Ready to start recording?`,
         timestamp: new Date()
       }]);
     } catch (error) {
