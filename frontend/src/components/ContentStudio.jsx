@@ -1213,6 +1213,7 @@ export const ContentStudio = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 };
