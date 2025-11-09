@@ -38,11 +38,11 @@ class YouTubeResearchService:
         
         logger.info("YouTube Research Service initialized")
     
-    async def initialize_index(self):
+    def initialize_index(self):
         """Initialize or load the Vectra index"""
         try:
-            if not await self.index.is_index_created():
-                await self.index.create_index()
+            if not self.index.is_index_created():
+                self.index.create_index()
                 logger.info("Created new Vectra index for viral formats")
             else:
                 logger.info("Loaded existing Vectra index")
