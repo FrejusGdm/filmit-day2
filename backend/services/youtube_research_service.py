@@ -213,8 +213,11 @@ Be specific and actionable. Focus on patterns that can be replicated.
     async def generate_embedding(self, text: str) -> List[float]:
         """Generate embedding for text using OpenAI"""
         try:
-            embedding = await self.embeddings.aembed_text(text)
-            return embedding
+            response = self.openai_client.embeddings.create(
+                model="text-embedding-ada-002",
+                input=text
+            )
+            return response.data[0].embedding
         except Exception as e:
             logger.error(f"Error generating embedding: {e}")
             raise
