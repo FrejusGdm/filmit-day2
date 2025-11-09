@@ -4,7 +4,7 @@ import { Card, CardContent } from './ui/card';
 import { Textarea } from './ui/textarea';
 import { Badge } from './ui/badge';
 import { 
-  Sparkles, Film, TrendingUp, Rocket, Video, Youtube, Instagram, Zap
+  Sparkles, Film, TrendingUp, Rocket, Video, Youtube, Instagram
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
