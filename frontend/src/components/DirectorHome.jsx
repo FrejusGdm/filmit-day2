@@ -252,12 +252,71 @@ export const DirectorHome = () => {
                   className="min-h-[120px] resize-none text-base font-sans"
                   disabled={isCreating}
                 />
+
+                {/* Advanced Research Options */}
+                <div className="border-t border-border pt-4">
+                  <button
+                    onClick={() => setShowAdvanced(!showAdvanced)}
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-3"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span className="font-semibold">
+                      {showAdvanced ? '▼' : '▶'} Optional: Add Research Seeds
+                    </span>
+                    <span className="text-xs opacity-70">(auto-filled for sample prompts)</span>
+                  </button>
+
+                  {showAdvanced && (
+                    <div className="space-y-3 animate-slide-up">
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-foreground block">
+                          Hashtags to analyze
+                        </label>
+                        <input
+                          type="text"
+                          value={hashtags}
+                          onChange={(e) => setHashtags(e.target.value)}
+                          placeholder="#startups #ycombinator #saas #productlaunch"
+                          className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                          disabled={isCreating}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          We'll analyze viral content using these hashtags
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-foreground block">
+                          Reference creators/videos
+                        </label>
+                        <input
+                          type="text"
+                          value={references}
+                          onChange={(e) => setReferences(e.target.value)}
+                          placeholder="@cluely @tryskribe @notion"
+                          className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                          disabled={isCreating}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Specific creators or videos to study their format
+                        </p>
+                      </div>
+
+                      <div className="bg-accent/10 rounded-lg p-3 border border-accent/20">
+                        <p className="text-xs text-muted-foreground">
+                          💡 <strong>Tip:</strong> Leave blank to use smart defaults, or customize to focus on specific viral content in your niche
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">
                     Press <kbd className="px-2 py-1 bg-muted rounded text-xs">⌘ Enter</kbd> to create
                   </p>
                   <Button
-                    onClick={() => handleCreateProject(prompt)}
+                    onClick={() => handleCreateProject(prompt, null)}
                     disabled={isCreating || !prompt.trim()}
                     className="bg-gradient-primary hover:shadow-glow transition-all duration-300"
                     size="lg"
