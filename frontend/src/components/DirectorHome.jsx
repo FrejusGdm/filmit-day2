@@ -174,7 +174,21 @@ export const DirectorHome = () => {
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-      handleCreateProject(prompt);
+      // Try to detect seed type from prompt text
+      const lowerPrompt = prompt.toLowerCase();
+      let seedType = null;
+      
+      if (lowerPrompt.includes('cluely') || lowerPrompt.includes('yc demo')) {
+        seedType = 'yc_demo';
+      } else if (lowerPrompt.includes('b2b') && lowerPrompt.includes('youtube')) {
+        seedType = 'b2b_youtube';
+      } else if (lowerPrompt.includes('tutorial') && lowerPrompt.includes('instagram')) {
+        seedType = 'instagram_tutorial';
+      } else if (lowerPrompt.includes('transformation') || lowerPrompt.includes('before')) {
+        seedType = 'transformation';
+      }
+      
+      handleCreateProject(prompt, seedType);
     }
   };
 
