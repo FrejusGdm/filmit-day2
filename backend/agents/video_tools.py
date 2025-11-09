@@ -356,7 +356,7 @@ async def get_video_metadata(input_file: str) -> Dict[str, Any]:
     """
     try:
         command = [
-            'ffprobe',
+            FFPROBE_BIN,
             '-v', 'quiet',
             '-print_format', 'json',
             '-show_format',
