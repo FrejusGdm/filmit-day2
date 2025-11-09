@@ -179,7 +179,8 @@ Be specific and actionable. Focus on patterns that can be replicated.
             # Use GPT-4 for analysis
             llm = LlmChat(
                 api_key=self.emergent_llm_key,
-                session_id=f"video_analysis_{metadata['video_id']}"
+                session_id=f"video_analysis_{metadata['video_id']}",
+                system_message="You are an expert video analyst specializing in viral content formats and engagement patterns."
             ).with_model("openai", "gpt-4")
             
             response = await llm.achat([UserMessage(content=context)])
