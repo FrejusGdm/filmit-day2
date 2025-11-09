@@ -66,27 +66,30 @@ class TrendleAPITester:
             # Test 1: Health Check
             await self.test_health_check(client)
             
-            # Test 2: Trends API (already verified working)
+            # Test 2: Authentication System (NEW)
+            await self.test_authentication_system(client)
+            
+            # Test 3: Trends API (already verified working)
             await self.test_trends_api(client)
             
-            # Test 3: Video Upload Flow
+            # Test 4: Video Upload Flow
             await self.test_video_upload_flow(client)
             
-            # Test 4: Video Analysis (AI Integration)
+            # Test 5: Video Analysis (AI Integration)
             if self.video_id:
                 await self.test_video_analysis(client)
             
-            # Test 5: Suggestions Management
+            # Test 6: Suggestions Management
             if self.video_id:
                 await self.test_suggestions_api(client)
             
-            # Test 6: Chat API
+            # Test 7: Chat API
             await self.test_chat_api(client)
             
-            # Test 7: Director Workflow Integration
+            # Test 8: Director Workflow Integration
             await self.test_director_workflow(client)
             
-            # Test 8: Director Shot Management APIs
+            # Test 9: Director Shot Management APIs
             await self.test_director_shot_management(client)
         
         # Print results
