@@ -453,7 +453,9 @@ metadata:
   last_tested: "2025-11-09"
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Shot Management APIs"
+    - "Director Shot List Management UI"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
