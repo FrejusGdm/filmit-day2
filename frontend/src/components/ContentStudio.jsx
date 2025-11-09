@@ -50,6 +50,22 @@ export const ContentStudio = () => {
   const [matchedFormat, setMatchedFormat] = useState(null);
   const [uploadingSegment, setUploadingSegment] = useState(null);
   
+  // Assembly state
+  const [showAssemblyDialog, setShowAssemblyDialog] = useState(false);
+  const [isAssembling, setIsAssembling] = useState(false);
+  const [assemblyId, setAssemblyId] = useState(null);
+  const [assemblyProgress, setAssemblyProgress] = useState(0);
+  const [assemblyStatus, setAssemblyStatus] = useState(null);
+  const [assemblyOptions, setAssemblyOptions] = useState({
+    add_transitions: true,
+    transition_type: 'fade',
+    transition_duration: 0.8,
+    add_subtitles: true,
+    subtitle_position: 'bottom',
+    subtitle_font_size: 48,
+    optimize_platform: 'youtube'
+  });
+  
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
