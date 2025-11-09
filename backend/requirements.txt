@@ -24,8 +24,15 @@ fastapi==0.110.1
 fastuuid==0.14.0
 ffmpeg-python==0.2.0
 filelock==3.20.0
+future==1.0.0
+jsonpatch==1.33
 langchain-core==0.3.29
 langgraph==0.2.60
+langgraph-checkpoint==3.0.1
+langgraph-prebuilt==1.0.2
+langgraph-sdk==0.2.9
+langsmith==0.4.41
+xxhash==3.6.0
 flake8==7.3.0
 frozenlist==1.8.0
 fsspec==2025.10.0
