@@ -33,8 +33,8 @@ class YouTubeResearchService:
         self.index_path.mkdir(exist_ok=True)
         self.index = LocalIndex(str(self.index_path))
         
-        # Initialize embeddings
-        self.embeddings = LlmEmbeddings(api_key=emergent_llm_key)
+        # Initialize OpenAI client for embeddings
+        self.openai_client = openai.OpenAI(api_key=emergent_llm_key)
         
         logger.info("YouTube Research Service initialized")
     
