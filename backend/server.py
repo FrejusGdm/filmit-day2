@@ -122,6 +122,7 @@ async def get_status_checks():
     return status_checks
 
 # Include feature routers
+api_router.include_router(auth.router, tags=["Authentication"])
 api_router.include_router(videos.router, prefix="/videos", tags=["Videos"])
 api_router.include_router(suggestions.router, prefix="/suggestions", tags=["Suggestions"])
 api_router.include_router(chat.router, prefix="/chat", tags=["Chat"])
