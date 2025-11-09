@@ -29,8 +29,18 @@ class TrendleAPITester:
         self.session_id = str(uuid.uuid4())
         self.video_id = None
         self.suggestion_id = None
+        self.access_token = None
+        self.refresh_token = None
+        self.user_id = None
         self.test_results = {
             "health_check": False,
+            "auth_register": False,
+            "auth_login": False,
+            "auth_me_protected": False,
+            "auth_refresh": False,
+            "auth_logout": False,
+            "auth_validation": False,
+            "mongodb_users": False,
             "trends_api": False,
             "video_upload": False,
             "video_analysis": False,
