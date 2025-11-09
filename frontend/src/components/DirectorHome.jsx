@@ -14,6 +14,33 @@ export const DirectorHome = () => {
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [hashtags, setHashtags] = useState('');
+  const [references, setReferences] = useState('');
+
+  // Default research seeds for each prompt type
+  const defaultSeeds = {
+    'yc_demo': {
+      hashtags: '#startups #ycombinator #saas #productlaunch',
+      references: '@cluely @tryskribe @notion (viral YC demo videos)',
+      keywords: 'cluely viral demo, YC demo day format, product launch video'
+    },
+    'b2b_youtube': {
+      hashtags: '#b2bsaas #productdemo #startups #enterprisesoftware',
+      references: '@loom @figma @notion (professional product demos)',
+      keywords: 'B2B product demo, software walkthrough, enterprise video'
+    },
+    'instagram_tutorial': {
+      hashtags: '#tutorial #howto #learnontiktok #educationalcontent',
+      references: '@mrbeast @mkbhd @levelstofame (top tutorial creators)',
+      keywords: 'Instagram reels tutorial, educational short video'
+    },
+    'transformation': {
+      hashtags: '#beforeandafter #transformation #results #glowup',
+      references: '@ootdfash @fashionblogger @styleinfluencer (transformation content)',
+      keywords: 'before after video, transformation reel, results video'
+    }
+  };
 
   const samplePrompts = [
     {
