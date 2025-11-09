@@ -16,6 +16,39 @@ import {
   uploadDirectorSegment
 } from '../utils/api';
 
+// Function to convert markdown to plain text
+const markdownToPlainText = (text) => {
+  if (!text) return '';
+  
+  return text
+    // Remove headers (###, ##, #)
+    .replace(/^#{1,6}\s+/gm, '')
+    // Remove bold (**text** or __text__)
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    // Remove italic (*text* or _text_)
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    // Remove strikethrough (~~text~~)
+    .replace(/~~(.*?)~~/g, '$1')
+    // Remove inline code (`code`)
+    .replace(/`([^`]+)`/g, '$1')
+    // Remove code blocks (```code```)
+    .replace(/```[\s\S]*?```/g, '')
+    // Remove links [text](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Remove images ![alt](url)
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    // Remove horizontal rules (---, ___, ***)
+    .replace(/^[\*\-_]{3,}\s*$/gm, '')
+    // Remove blockquotes (>)
+    .replace(/^>\s+/gm, '')
+    // Remove list markers (-, *, +, 1.)
+    .replace(/^\s*[-\*\+]\s+/gm, '• ')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    // Remove extra whitespace
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+};
+
 export const ContentStudio = () => {
   const navigate = useNavigate();
   const { projectId } = useParams();
