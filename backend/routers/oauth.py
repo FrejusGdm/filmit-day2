@@ -1,12 +1,11 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Request
 from fastapi.responses import RedirectResponse
-from authlib.integrations.starlette_client import OAuth
-from starlette.config import Config
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import uuid
 from datetime import datetime, timezone
 import logging
+import httpx
 
 from schemas.user import Token
 from utils.security import create_access_token, create_refresh_token
@@ -19,32 +18,31 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# OAuth configuration
-config = Config(environ=os.environ)
-oauth = OAuth(config)
-
-# Register Google OAuth
-oauth.register(
-    name='google',
-    client_id=os.getenv('GOOGLE_CLIENT_ID'),
-    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
-    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
-    client_kwargs={'scope': 'openid email profile'},
-)
-
 @router.get("/google")
 async def google_login():
     """Initiate Google OAuth login."""
+    client_id = os.getenv('GOOGLE_CLIENT_ID')
     redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
     
     # Check if credentials are configured
-    if not os.getenv('GOOGLE_CLIENT_ID') or not os.getenv('GOOGLE_CLIENT_SECRET'):
+    if not client_id or not os.getenv('GOOGLE_CLIENT_SECRET'):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Google OAuth is not configured. Please add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env file."
         )
     
-    return await oauth.google.authorize_redirect(redirect_uri)
+    # Build Google OAuth URL
+    google_auth_url = (
+        f"https://accounts.google.com/o/oauth2/v2/auth?"
+        f"client_id={client_id}&"
+        f"redirect_uri={redirect_uri}&"
+        f"response_type=code&"
+        f"scope=openid email profile&"
+        f"access_type=offline&"
+        f"prompt=consent"
+    )
+    
+    return RedirectResponse(url=google_auth_url)
 
 @router.get("/google/callback")
 async def google_callback(code: str = None, state: str = None, error: str = None):
