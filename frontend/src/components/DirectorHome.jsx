@@ -160,8 +160,16 @@ export const DirectorHome = () => {
     }
   };
 
-  const handleSamplePromptClick = (promptText) => {
-    setPrompt(promptText);
+  const handleSamplePromptClick = (sample) => {
+    setPrompt(sample.text);
+    
+    // Auto-fill with default seeds as placeholders
+    if (sample.seedType && defaultSeeds[sample.seedType]) {
+      const seeds = defaultSeeds[sample.seedType];
+      setHashtags(seeds.hashtags);
+      setReferences(seeds.references);
+      setShowAdvanced(true); // Show the advanced section so user can edit
+    }
   };
 
   const handleKeyDown = (e) => {
