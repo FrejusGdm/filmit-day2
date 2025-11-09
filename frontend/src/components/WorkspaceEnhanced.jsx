@@ -37,6 +37,13 @@ export const WorkspaceEnhanced = () => {
   const [currentSuggestions, setCurrentSuggestions] = useState([]);
   const [trendingFormat, setTrendingFormat] = useState(null);
   const [isWorkspaceActive, setIsWorkspaceActive] = useState(false);
+  
+  // Director mode state
+  const [directorMode, setDirectorMode] = useState(false);
+  const [directorProject, setDirectorProject] = useState(null);
+  const [shotList, setShotList] = useState([]);
+  const [matchedFormat, setMatchedFormat] = useState(null);
+  
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const messagesEndRef = useRef(null);
