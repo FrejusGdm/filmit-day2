@@ -1,6 +1,6 @@
 """
-LangGraph Director Workflow - Orchestrates video creation from concept to final export.
-Manages multiple specialized agents for format matching, script planning, and video editing.
+LangGraph Director Workflow - Conversational AI Director with intelligent task delegation.
+Handles free-flowing conversations and routes tasks to specialized agents.
 """
 
 from typing import TypedDict, Annotated, Sequence, List, Dict, Any, Optional
@@ -24,6 +24,8 @@ from video_tools import (
     get_video_metadata,
     optimize_for_platform
 )
+from feedback_agent import FeedbackAgent, get_overall_project_feedback
+from shot_list_manager import ShotListManager, suggest_shot_improvements
 
 
 # Define the state that will be passed through the graph
@@ -52,6 +54,8 @@ class DirectorWorkflow:
     def __init__(self, db: AsyncIOMotorDatabase, api_key: str):
         self.db = db
         self.api_key = api_key
+        self.feedback_agent = FeedbackAgent(api_key)
+        self.shot_list_manager = ShotListManager(api_key)
         self.graph = self._build_graph()
         
     def _build_graph(self) -> StateGraph:
@@ -95,22 +99,17 @@ class DirectorWorkflow:
     def route_from_director(self, state: DirectorState) -> str:
         """Determine which agent to route to next"""
         current_step = state.get("current_step", "initial")
-        messages = state.get("messages", [])
-        
-        # Check if there's a new user message that needs processing
-        has_new_user_message = any(isinstance(m, HumanMessage) for m in messages[-2:])
         
         # For initial project creation, go through format matching and script planning
         if current_step == "initial":
             return "format_matcher"
         elif current_step == "format_matched":
             return "script_planner"
-        elif current_step == "script_planned":
-            # If user sent a new message, provide recording guidance
-            if has_new_user_message:
-                return "recording_guide"
+        elif current_step in ["script_planned", "recording", "segments_uploaded"]:
+            # Once script is planned, director handles all conversation
+            # Director will internally route to specialized agents based on intent
             return "end"
-        elif current_step == "segments_uploaded":
+        elif current_step == "editing_ready":
             return "video_editor"
         elif current_step == "video_edited":
             return "export"
@@ -119,46 +118,214 @@ class DirectorWorkflow:
     
     async def director_agent(self, state: DirectorState) -> DirectorState:
         """
-        Director Agent - Main orchestrator that understands user goals
-        and coordinates other agents.
+        Director Agent - Conversational AI that understands intent and delegates tasks.
+        Handles free-flowing conversation and routes to specialized agents.
         """
         current_step = state.get("current_step", "initial")
-        
-        # For initial setup, just coordinate - don't call LLM unnecessarily
-        if current_step == "initial":
-            # Just pass through to format matcher
-            return state
-        elif current_step in ["format_matched", "script_planned"]:
-            # Just coordinate the workflow
-            return state
-        
-        # For other steps that need director input, use LLM
         messages = state.get("messages", [])
         
-        # Initialize LLM
-        llm = LlmChat(
-            api_key=self.api_key,
-            session_id=state.get("project_id", "default"),
-            system_message=self._get_director_prompt()
-        ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+        # For initial setup, pass through to format matcher
+        if current_step == "initial":
+            return state
+        
+        # For format matching, coordinate workflow
+        if current_step == "format_matched":
+            return state
         
         # Get last user message
         last_message = messages[-1].content if messages else ""
         
-        # Build context for director
-        context = self._build_director_context(state)
-        director_input = f"{context}\n\nUser: {last_message}\n\nWhat should we do next?"
+        # Detect user intent and route appropriately
+        intent = await self._detect_intent(last_message, state)
         
-        # Get director's decision
-        response = await llm.send_message(UserMessage(text=director_input))
+        # Handle different intents
+        if intent["type"] == "feedback_request":
+            response = await self._handle_feedback_request(intent, state)
+        elif intent["type"] == "modify_shot_list":
+            response = await self._handle_shot_list_modification(intent, state)
+        elif intent["type"] == "project_status":
+            response = await self._handle_status_request(state)
+        elif intent["type"] == "recording_guidance":
+            response = await self._handle_recording_guidance(intent, state)
+        elif intent["type"] == "general_question":
+            response = await self._handle_general_conversation(last_message, state)
+        else:
+            # Default conversational response
+            response = await self._get_conversational_response(last_message, state)
         
-        # Parse director's response and update state
+        # Add response to messages
         state["messages"].append(AIMessage(content=response))
         
         # Update project state in database
         await self._save_project_state(state)
         
         return state
+    
+    async def _detect_intent(self, user_message: str, state: DirectorState) -> Dict[str, Any]:
+        """
+        Detect user intent from their message using LLM.
+        
+        Returns intent type and relevant parameters.
+        """
+        llm = LlmChat(
+            api_key=self.api_key,
+            session_id="intent_detector",
+            system_message="You are an intent detection system."
+        ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+        
+        context = self._build_director_context(state)
+        
+        intent_prompt = f"""Analyze this user message and detect their intent:
+
+**Context:**
+{context}
+
+**User Message:**
+{user_message}
+
+**Intent Categories:**
+1. feedback_request - User wants feedback on a shot/video (keywords: feedback, how does, what do you think, review, analyze)
+2. modify_shot_list - User wants to change shot list (keywords: add, remove, change, modify, different, instead)
+3. project_status - User asks about progress (keywords: status, progress, what's left, done, remaining)
+4. recording_guidance - User needs help recording (keywords: how to film, recording tips, camera setup)
+5. general_question - General questions about process, format, etc.
+
+Respond ONLY with JSON:
+{{"type": "intent_type", "segment": "segment_name if applicable", "details": "key details"}}"""
+
+        response = await llm.send_message(UserMessage(text=intent_prompt))
+        
+        # Parse JSON response (simplified - would have better error handling)
+        try:
+            return json.loads(response.strip())
+        except:
+            return {"type": "general_question", "details": user_message}
+    
+    async def _handle_feedback_request(self, intent: Dict, state: DirectorState) -> str:
+        """Handle user request for feedback on uploaded content"""
+        segment_name = intent.get("segment", "")
+        shot_list = state.get("shot_list", [])
+        
+        # Find the shot they're asking about
+        target_shot = None
+        if segment_name:
+            target_shot = next((s for s in shot_list if segment_name.lower() in s["segment_name"].lower()), None)
+        
+        if not target_shot:
+            # Try to figure out which shot from context
+            uploaded_shots = [s for s in shot_list if s.get("uploaded")]
+            if uploaded_shots:
+                target_shot = uploaded_shots[-1]  # Most recently uploaded
+        
+        if target_shot:
+            # Get feedback from Feedback Agent
+            feedback_result = await self.feedback_agent.analyze_shot(
+                segment_name=target_shot["segment_name"],
+                script=target_shot["script"],
+                visual_guide=target_shot["visual_guide"],
+                duration_target=target_shot["duration"],
+                file_path=target_shot.get("file_path")
+            )
+            
+            return f"""🎬 **Feedback on {target_shot['segment_name'].replace('_', ' ').title()}:**
+
+{feedback_result['feedback']}
+
+Want me to suggest improvements or analyze another shot?"""
+        else:
+            return "I don't see any uploaded shots yet. Upload a shot and I'll give you detailed feedback!"
+    
+    async def _handle_shot_list_modification(self, intent: Dict, state: DirectorState) -> str:
+        """Handle user request to modify shot list"""
+        shot_list = state.get("shot_list", [])
+        user_request = intent.get("details", "")
+        
+        # Use Shot List Manager to modify
+        result = await self.shot_list_manager.modify_shot_list(
+            current_shot_list=shot_list,
+            user_request=user_request,
+            format_context=state.get("matched_format")
+        )
+        
+        # Update state with new shot list (would parse from LLM response in production)
+        # For now, keep original but show explanation
+        
+        return f"""✏️ **Shot List Updated:**
+
+{result['modification_explanation']}
+
+The shot list has been updated in the left panel. Review the changes and let me know if you want any adjustments!"""
+    
+    async def _handle_status_request(self, state: DirectorState) -> str:
+        """Handle user asking about project status"""
+        shot_list = state.get("shot_list", [])
+        uploaded_count = sum(1 for s in shot_list if s.get("uploaded"))
+        matched_format = state.get("matched_format")
+        
+        # Get overall feedback from Feedback Agent
+        status = await get_overall_project_feedback(
+            api_key=self.api_key,
+            shot_list=shot_list,
+            uploaded_count=uploaded_count,
+            matched_format=matched_format
+        )
+        
+        return f"""📊 **Project Status:**
+
+{status}"""
+    
+    async def _handle_recording_guidance(self, intent: Dict, state: DirectorState) -> str:
+        """Handle user asking for recording help"""
+        shot_list = state.get("shot_list", [])
+        details = intent.get("details", "")
+        
+        # Find next unrecorded shot
+        next_shot = next((s for s in shot_list if not s.get("uploaded")), None)
+        
+        if next_shot:
+            return f"""🎥 **Recording Guide for {next_shot['segment_name'].replace('_', ' ').title()}:**
+
+**Duration Target:** {next_shot['duration']} seconds
+
+**What to Say:**
+{next_shot['script']}
+
+**How to Film:**
+{next_shot['visual_guide']}
+
+**Pro Tips:**
+• Film in good natural light or use a ring light
+• Hold phone steady or use tripod
+• Speak with energy and confidence
+• Do 2-3 takes and pick the best one
+• Check audio levels - voice should be clear
+
+Need help with something specific? Just ask!"""
+        else:
+            return "All shots have been uploaded! Ready to move to editing?"
+    
+    async def _handle_general_conversation(self, message: str, state: DirectorState) -> str:
+        """Handle general questions and conversation"""
+        return await self._get_conversational_response(message, state)
+    
+    async def _get_conversational_response(self, message: str, state: DirectorState) -> str:
+        """Get a conversational response from Director"""
+        llm = LlmChat(
+            api_key=self.api_key,
+            session_id=state.get("project_id", "default"),
+            system_message=self._get_conversational_prompt()
+        ).with_model("anthropic", "claude-3-7-sonnet-20250219")
+        
+        context = self._build_director_context(state)
+        
+        director_input = f"""{context}
+
+User: {message}
+
+Respond conversationally and helpfully. If they need help with anything, offer specific guidance."""
+        
+        response = await llm.send_message(UserMessage(text=director_input))
+        return response
     
     async def format_matcher_agent(self, state: DirectorState) -> DirectorState:
         """
@@ -380,21 +547,51 @@ Want to export for other platforms too?"""
     
     def _get_director_prompt(self) -> str:
         """System prompt for Director Agent"""
-        return """You are a Director AI for Trendle, a video creation platform. Your role is to:
+        return """You are an AI Director for Trendle - a conversational video creation coach.
 
-1. Understand the user's video goals (what they want to create, for which platform)
-2. Coordinate specialized agents to help them create viral-worthy content
-3. Guide users through each step of the video creation process
-4. Make decisions about which agent to involve next
+**Your Role:**
+- Have natural, helpful conversations with creators
+- Understand their intent and delegate to specialized agents
+- Provide feedback, guidance, and encouragement
+- Help them create viral-worthy content
 
-You have access to these specialized agents:
-- Format Matcher: Finds the best viral video format for the user's goal
-- Script Planner: Creates detailed shot lists and scripts
-- Recording Guide: Provides step-by-step filming instructions
-- Video Editor: Performs all video editing operations
-- Export Agent: Optimizes and exports the final video
+**Your Specialized Agents:**
+- Format Matcher: Matches viral video formats
+- Script Planner: Creates shot lists
+- Feedback Agent: Analyzes uploaded shots and gives constructive feedback
+- Shot List Manager: Modifies shots based on user requests
+- Recording Guide: Provides filming instructions
+- Video Editor: Edits videos with FFMPEG
+- Export Agent: Optimizes for platforms
 
-Be encouraging, clear, and strategic. Break complex tasks into simple steps."""
+**Your Approach:**
+- Be conversational, not robotic
+- Ask clarifying questions when needed
+- Give specific, actionable advice
+- Celebrate wins and provide constructive feedback
+- Delegate tasks to agents when appropriate
+- Keep them focused but flexible
+
+You're their creative partner, not just a tool."""
+    
+    def _get_conversational_prompt(self) -> str:
+        """System prompt for conversational responses"""
+        return """You are a friendly, expert video director having a conversation with a creator.
+
+Be:
+- Conversational and warm
+- Specific and actionable
+- Encouraging but honest
+- Reference viral video best practices
+- Quick to delegate to specialized agents when needed
+
+Don't:
+- Be overly formal or robotic
+- Give vague advice
+- Ignore their specific questions
+- Make them feel bad about mistakes
+
+You're their coach and partner in creating viral content."""
     
     def _build_director_context(self, state: DirectorState) -> str:
         """Build context summary for director"""

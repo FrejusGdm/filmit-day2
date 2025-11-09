@@ -5,6 +5,9 @@ import axios from "axios";
 import { LoginPage } from "./components/LoginPage";
 import { LandingPage } from "./components/LandingPage";
 import { WorkspaceEnhanced } from "./components/WorkspaceEnhanced";
+import { DirectorHome } from "./components/DirectorHome";
+import { ContentStudio } from "./components/ContentStudio";
+import { DirectorProjects } from "./components/DirectorProjects";
 import { Toaster } from "./components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -36,6 +39,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/workspace" element={<WorkspaceEnhanced />} />
+          <Route path="/director" element={<DirectorHome />} />
+          <Route path="/director/studio/:projectId" element={<ContentStudio />} />
+          <Route path="/director/projects" element={<DirectorProjects />} />
         </Routes>
       </BrowserRouter>
     </div>
