@@ -279,11 +279,6 @@ export const downloadAssembledVideo = async (assemblyId) => {
   window.URL.revokeObjectURL(url);
   document.body.removeChild(a);
 };
-      ...shotData
-    })
-  });
-  return response.json();
-};
 
 // Delete a shot
 export const deleteShot = async (projectId, shotIndex) => {
