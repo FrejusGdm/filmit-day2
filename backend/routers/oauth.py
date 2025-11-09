@@ -1,0 +1,136 @@
+from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import RedirectResponse
+from authlib.integrations.starlette_client import OAuth
+from starlette.config import Config
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import uuid
+from datetime import datetime, timezone
+import logging
+
+from schemas.user import Token
+from utils.security import create_access_token, create_refresh_token
+
+router = APIRouter(prefix="/oauth", tags=["oauth"])
+logger = logging.getLogger(__name__)
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# OAuth configuration
+config = Config(environ=os.environ)
+oauth = OAuth(config)
+
+# Register Google OAuth
+oauth.register(
+    name='google',
+    client_id=os.getenv('GOOGLE_CLIENT_ID'),
+    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={'scope': 'openid email profile'},
+)
+
+@router.get("/google")
+async def google_login():
+    """Initiate Google OAuth login."""
+    redirect_uri = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:8001/api/auth/oauth/google/callback')
+    
+    # Check if credentials are configured
+    if not os.getenv('GOOGLE_CLIENT_ID') or not os.getenv('GOOGLE_CLIENT_SECRET'):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Google OAuth is not configured. Please add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env file."
+        )
+    
+    return await oauth.google.authorize_redirect(redirect_uri)
+
+@router.get("/google/callback")
+async def google_callback(code: str = None, state: str = None, error: str = None):
+    """Handle Google OAuth callback."""
+    try:
+        # Check for OAuth errors
+        if error:
+            logger.error(f"Google OAuth error: {error}")
+            # Redirect to frontend with error
+            frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+            return RedirectResponse(url=f"{frontend_url}/login?error=oauth_failed")
+        
+        if not code:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Authorization code not provided"
+            )
+        
+        # Exchange code for token and get user info
+        token = await oauth.google.authorize_access_token(code=code)
+        user_info = token.get('userinfo')
+        
+        if not user_info:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to get user information from Google"
+            )
+        
+        email = user_info.get('email')
+        name = user_info.get('name', '')
+        google_id = user_info.get('sub')
+        
+        if not email:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email not provided by Google"
+            )
+        
+        # Check if user exists
+        user = await db.users.find_one({"email": email})
+        
+        if user:
+            # User exists - login
+            user_id = user['id']
+            logger.info(f"Existing user logged in via Google: {email}")
+        else:
+            # Create new user
+            user_id = str(uuid.uuid4())
+            
+            # Generate username from name or email
+            username = name.lower().replace(' ', '_') if name else email.split('@')[0]
+            
+            # Ensure username is unique
+            base_username = username
+            counter = 1
+            while await db.users.find_one({"username": username}):
+                username = f"{base_username}{counter}"
+                counter += 1
+            
+            new_user = {
+                "id": user_id,
+                "email": email,
+                "username": username,
+                "hashed_password": "",  # No password for OAuth users
+                "oauth_provider": "google",
+                "oauth_id": google_id,
+                "created_at": datetime.now(timezone.utc),
+                "is_active": True
+            }
+            
+            await db.users.insert_one(new_user)
+            logger.info(f"New user created via Google OAuth: {email}")
+        
+        # Create JWT tokens
+        access_token = create_access_token(data={"sub": user_id, "email": email})
+        refresh_token = create_refresh_token(data={"sub": user_id})
+        
+        # Redirect to frontend with tokens
+        frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+        callback_url = f"{frontend_url}/auth/callback?access_token={access_token}&refresh_token={refresh_token}"
+        
+        return RedirectResponse(url=callback_url)
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Google OAuth callback error: {str(e)}")
+        frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+        return RedirectResponse(url=f"{frontend_url}/login?error=oauth_failed")
