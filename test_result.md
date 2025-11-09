@@ -240,6 +240,18 @@ backend:
         agent: "testing"
         comment: "Director AI workflow fully operational. All endpoints tested successfully: POST /api/director/project creates projects with viral format matching (correctly matched 'YC Demo Day Classic' for B2B YouTube), POST /api/director/message processes user messages and returns guidance, GET /api/director/project/{id} retrieves project data, POST /api/director/seed-formats seeds viral formats database. Health check updated to include director_service status. Response times good (under 1 second for most operations)."
 
+  - task: "Shot Management APIs"
+    implemented: true
+    working: false
+    file: "/app/backend/routers/director.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Implemented 4 new shot management endpoints: PUT /api/director/shot/update (edit shot fields), POST /api/director/shot/add (add new shot), DELETE /api/director/shot/delete (remove shot), PUT /api/director/shot/reorder (reorder shot list). All endpoints update MongoDB and return updated shot_list. All shots now set to optional (required: false). Needs backend testing."
+
 frontend:
   - task: "Workspace - Video Upload Integration"
     implemented: true
