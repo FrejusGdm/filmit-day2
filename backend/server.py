@@ -94,7 +94,8 @@ async def health_check():
             "api": "operational",
             "database": "connected",
             "tiktok_service": "initialized",
-            "ai_service": "ready"
+            "ai_service": "ready",
+            "director_service": "operational"
         }
     }
 
