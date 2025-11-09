@@ -303,6 +303,11 @@ optimize_for_platform(merged_video, platform)
 - Cause: Output file missing or permissions
 - Fix: Check `/app/backend/processed/` directory permissions
 
+**Issue: "No such file or directory: 'ffmpeg'"**
+- Cause: ffmpeg not installed or not in PATH
+- Fix: Already fixed! We use absolute paths `/usr/bin/ffmpeg`
+- Verify: Run `python3 -c "import subprocess; subprocess.run(['/usr/bin/ffmpeg', '-version'])"`
+
 ## Code Quality
 
 ✅ **Type Safety**: Pydantic models for all requests
