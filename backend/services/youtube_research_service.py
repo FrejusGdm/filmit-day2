@@ -15,7 +15,7 @@ from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFoun
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from vectra_py.local_index import LocalIndex
 from pathlib import Path
-import openai
+import litellm
 
 logger = logging.getLogger(__name__)
 
