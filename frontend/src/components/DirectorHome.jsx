@@ -255,9 +255,6 @@ export const DirectorHome = () => {
           <Card className="border-border/50 shadow-2xl bg-card/95 backdrop-blur-sm">
             <CardContent className="pt-8 pb-8">
               <div className="space-y-4">
-                <label className="text-sm font-semibold text-foreground block">
-                  What do you want to create?
-                </label>
                 <Textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
