@@ -228,6 +228,18 @@ backend:
         agent: "main"
         comment: "Implemented Pydantic schemas for: VideoMetadata, VideoSuggestions, SuggestionItem, ChatMessage, TrendsResponse. All models use UUID (not ObjectId) for JSON serialization. Schema validation working."
 
+  - task: "Director AI Workflow Integration"
+    implemented: true
+    working: true
+    file: "/app/backend/routers/director.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Director AI workflow fully operational. All endpoints tested successfully: POST /api/director/project creates projects with viral format matching (correctly matched 'YC Demo Day Classic' for B2B YouTube), POST /api/director/message processes user messages and returns guidance, GET /api/director/project/{id} retrieves project data, POST /api/director/seed-formats seeds viral formats database. Health check updated to include director_service status. Response times good (under 1 second for most operations)."
+
 frontend:
   - task: "Workspace - Video Upload Integration"
     implemented: true
