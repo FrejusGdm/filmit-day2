@@ -408,6 +408,82 @@ export const ContentStudio = () => {
     }
   };
 
+  const handleDragEnd = async (event) => {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      const oldIndex = shotList.findIndex((shot, idx) => shot.segment_name + idx === active.id);
+      const newIndex = shotList.findIndex((shot, idx) => shot.segment_name + idx === over.id);
+
+      const newShotList = arrayMove(shotList, oldIndex, newIndex);
+      setShotList(newShotList);
+
+      try {
+        await reorderShots(projectId, newShotList);
+        toast.success('Shot list reordered!');
+      } catch (error) {
+        console.error('Error reordering shots:', error);
+        toast.error('Failed to reorder shots');
+        setShotList(shotList); // Revert on error
+      }
+    }
+  };
+
+  const handleAddShot = async () => {
+    if (!newShotData.segment_name.trim() || !newShotData.script.trim()) {
+      toast.error('Please fill in shot name and script');
+      return;
+    }
+
+    try {
+      const result = await addShot(projectId, newShotData);
+      if (result.success) {
+        setShotList(result.shot_list);
+        setShowAddShot(false);
+        setNewShotData({
+          segment_name: '',
+          script: '',
+          visual_guide: '',
+          duration: 15
+        });
+        toast.success('Shot added successfully!');
+      }
+    } catch (error) {
+      console.error('Error adding shot:', error);
+      toast.error('Failed to add shot');
+    }
+  };
+
+  const handleFeedback = async (segmentName) => {
+    const msg = `Can you give me feedback on the ${segmentName.replace('_', ' ')} shot?`;
+    setInputValue(msg);
+    
+    setIsProcessing(true);
+    const userMessage = {
+      role: 'user',
+      content: msg,
+      timestamp: new Date()
+    };
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    
+    try {
+      const result = await sendDirectorMessage(projectId, msg);
+      const aiMessage = {
+        role: 'assistant',
+        content: result.message,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, aiMessage]);
+      if (result.shot_list) setShotList(result.shot_list);
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to get feedback');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-sky">
       {/* Navigation */}
