@@ -1,7 +1,13 @@
 """Test script for YouTube research service"""
 import asyncio
 import sys
+import os
 sys.path.insert(0, '/app/backend')
+
+# Set environment variables
+os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = '/app/backend/google-credentials.json'
+os.environ['GOOGLE_CLOUD_PROJECT'] = 'filmit-477707'
+os.environ['GOOGLE_CLOUD_LOCATION'] = 'us-central1'
 
 from services.youtube_research_service import YouTubeResearchService
 
